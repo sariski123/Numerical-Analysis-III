@@ -857,9 +857,7 @@ donde los coeficientes $\gamma_{q,i}$ dependen tanto de $q$ como de $i$ (Tabla~\
 
 \textbf{Inicialización:} En cada iteración de un método multipaso de $k$ pasos, para calcular $y_{n+1}$ es necesario disponer de los valores $y_n, \dots, y_{n-k}$, pero en la primera iteración solo conocemos $y_0$. Por tanto, habrá que calcular previamente $y_1, \dots, y_k$. Uno de los procedimientos más habituales consiste en emplear un método de Runge-Kutta del mismo orden que el número de pasos del método multipaso.
 
-\vspace{0.3cm}
-
-\section*{3.3. Métodos Adams-Moulton y Esquemas Predictor-Corrector}
+\section{Métodos Adams-Moulton}
 
 Este tipo de métodos se deducen de forma análoga a los de Adams-Bashforth utilizando el polinomio interpolador $P(x)$ de $f(x, y(x))$ en los puntos $\{x_{n-q}, \dots, x_n\}$, pero integrando en el intervalo $[x_{n-1}, x_n]$:
 \begin{equation*}
@@ -906,10 +904,15 @@ De forma recursiva se obtienen los valores recogidos en la Tabla~\ref{tab:gamma_
         \bottomrule
     \end{tabular}
 \end{table}
+\section{Esquemas Predictor-Corrector}
+\subsection{Planteamiento del Predictor-Corrector}
+Hasta aquí ambos métodos son muy parecidos; sin embargo, existe una gran diferencia entre Adams-Bashforth y Adams-Moulton: en la ecuación (3.3.2) no es inmediato despejar $y_n$, ya que aparece dentro de $f_n = f(x_n, y_n)$, con lo que el método resulta \textbf{implícito}.
 
-\subsection{Planteamiento del Predictor--Corrector}
+Un mecanismo habitual para evitar la resolución de ecuaciones no lineales en cada paso consiste en combinar ambos métodos formando un esquema \textbf{Predictor-Corrector}, utilizando Adams-Bashforth como \emph{predictor} y Adams-Moulton como \emph{corrector}. 
 
-Para resolver el problema de valor inicial $y' = f(x, y)$ mediante un método lineal multipaso de $k$ pasos, se combina un método \textbf{explícito} (predictor) con un método \textbf{implícito} (corrector). Asumimos la normalización estándar $\alpha_k^* = 1$ y $\alpha_k = 1$.
+Para resolver el problema de valor inicial $y' = f(x, y)$ mediante un método lineal multipaso de $k$ pasos, se combina un método \textbf{explícito} (predictor) con un método \textbf{implícito} (corrector). 
+
+Asumimos la normalización estándar $\alpha_k^* = 1$ y $\alpha_k = 1$.
 
 \begin{itemize}
     \item \textbf{Predictor (explícito, $\beta_k^* = 0$):}
@@ -994,6 +997,7 @@ En la notación siguiente, el superíndice entre corchetes $[s]$ indica el núme
     \item Si $t = 0$ (modo $P(EC)^\mu$, por ejemplo $PEC$ cuando $\mu = 1$), se ahorra una evaluación de la función $f$ por paso, por lo que en los pasos posteriores se reutiliza el último valor evaluado disponible, $f_{n+j}^{[\mu-1]}$, en lugar de $f_{n+j}^{[\mu]}$.
 \end{itemize}
 \textbf{Ejercicio.} Escribir el algoritmo $P(EC)^2E$ tomando como predictor el método de Adams-Bashforth de 2 pasos (AB2) y como corrector el método de Adams-Moulton de 2 pasos (AM2).
+\begin{sol}
 
 \begin{enumerate}
 \item Fórmulas de los métodos (en diferencias regresivas y forma desarrollada)
@@ -1011,7 +1015,7 @@ En la notación siguiente, el superíndice entre corchetes $[s]$ indica el núme
 
     \item \textbf{Corrector. Adams-Moulton de 2 pasos (AM2):}
     \[
-        y_{n+1} = y_n + h \left( \underbrace{f_{n+1} - \frac{1}{2}\nabla f_{n+1}}_{\text{AM de 1 paso (Trapecio)}} - \frac{1}{12}\nabla^2 f_{n+1} \right)
+        y_{n+1} = y_n + h \left( \underbrace{f_{n+1} - \frac{1}{2}\nabla f_{n+1}}_{1^{er}\text{ paso}} - \frac{1}{12}\nabla^2 f_{n+1} \right)
     \]
     Desarrollando $\nabla f_{n+1} = f_{n+1} - f_n$ y $\nabla^2 f_{n+1} = f_{n+1} - 2f_n + f_{n-1}$, resulta la forma estándar:
     \[
@@ -1023,11 +1027,10 @@ En la notación siguiente, el superíndice entre corchetes $[s]$ indica el núme
 
 Aunque ambos métodos utilizan el mismo número de pasos ($k = 2$), tienen distinto orden de convergencia:
 \begin{align*}
-    \text{AB2 (orden } p^* = 2\text{):} \quad \mathcal{L}^*[y(x_n); h] &= C_3^*\, h^3 y^{(3)}(x_n) + \mathcal{O}(h^4), \\
-    \text{AM2 (orden } p = 3\text{):} \quad \mathcal{L}[y(x_n); h] &= C_4\, h^4 y^{(4)}(x_n) + \mathcal{O}(h^5).
+    \text{AB2:} \quad \mathcal{L}^*[y(x_n); h] & = C_3^*\, h^3 y^{(2)}(x_n) + \mathcal{O}(h^4), \quad \text{(orden = 2).} \\
+    \text{AM2:} \quad \mathcal{L}[y(x_n); h] & = C_4\, h^4 y^{(3)}(x_n) + \mathcal{O}(h^5), \quad \text{(orden = 3).}
 \end{align*}
-
-\paragraph{Observación sobre las diferencias regresivas y Taylor:}
+\textit{Observación sobre las diferencias regresivas y Taylor:}
 Para la primera diferencia regresiva se tiene:
 \[
     \nabla f_n = f_n - f_{n-1} = f(x_n) - f(x_n - h) \stackrel{\text{Taylor}}{\approx} h f'(x_n) = h y''(x_n).
@@ -1052,7 +1055,7 @@ En el modo $P(EC)^2E$ se realizan $\mu = 2$ correcciones y una evaluación final
     \mathbf{E:} \quad & f_{n+1}^{[2]} = f\!\left(x_{n+1},\, y_{n+1}^{[2]}\right)
 \end{align*}
 \end{enumerate}
-
+\end{sol}
 
 
 
