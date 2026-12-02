@@ -921,7 +921,7 @@ Asumimos la normalización estándar $\alpha_k^* = 1$ y $\alpha_k = 1$.
     \]
     con Error de Truncamiento Local (ETL):
     \[
-        \mathcal{L}^* = h^{p^*+1} C_{p^*+1}^* y^{(p^*+1)}(x_n) + \mathcal{O}(h^{p^*+2})
+        \mathscr{L}^* = h^{p^*+1} C_{p^*+1}^* y^{(p^*+1)}(x_n) + \mathcal{O}(h^{p^*+2})
     \]
     \textit{Nota:} El sumatorio del miembro derecho llega únicamente hasta $k-1$ precisamente porque el método predictor es explícito y no involucra la evaluación desconocida $f_{n+k}$.
 
@@ -931,7 +931,7 @@ Asumimos la normalización estándar $\alpha_k^* = 1$ y $\alpha_k = 1$.
     \]
     con Error de Truncamiento Local (ETL):
     \[
-        \mathcal{L} = h^{p+1} C_{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2})
+        \mathscr{L} = h^{p+1} C_{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2})
     \]
     \textit{Nota:} Al ser implícito, el término $f_{n+k} = f(x_{n+k}, y_{n+k})$ aparece en el lado derecho, lo que exigiría resolver una ecuación (en general no lineal) en cada paso. En lugar de resolverla exactamente, se aproxima mediante iteración de punto fijo partiendo del valor predicho.
 \end{itemize}
@@ -1027,8 +1027,8 @@ En la notación siguiente, el superíndice entre corchetes $[s]$ indica el núme
 
 Aunque ambos métodos utilizan el mismo número de pasos ($k = 2$), tienen distinto orden de convergencia:
 \begin{align*}
-    \text{AB2:} \quad \mathcal{L}^*[y(x_n); h] & = C_3^*\, h^3 y^{(2)}(x_n) + \mathcal{O}(h^4), \quad \text{(orden = 2).} \\
-    \text{AM2:} \quad \mathcal{L}[y(x_n); h] & = C_4\, h^4 y^{(3)}(x_n) + \mathcal{O}(h^5), \quad \text{(orden = 3).}
+    \text{AB2:} \quad \mathscr{L}^*[y(x_n); h] & = C_3^*\, h^3 y^{(2)}(x_n) + \mathcal{O}(h^4), \quad \text{(orden = 2).} \\
+    \text{AM2:} \quad \mathscr{L}[y(x_n); h] & = C_4\, h^4 y^{(3)}(x_n) + \mathcal{O}(h^5), \quad \text{(orden = 3).}
 \end{align*}
 \textit{Observación sobre las diferencias regresivas y Taylor:}
 Para la primera diferencia regresiva se tiene:
@@ -1057,6 +1057,476 @@ En el modo $P(EC)^2E$ se realizan $\mu = 2$ correcciones y una evaluación final
 \end{enumerate}
 \end{sol}
 
+\section{Error de truncamiento local de los métodos predictor-corrector}
+
+Si el par predictor-corrector se aplica en el modo de \textit{corregir hasta la convergencia}, el error de truncamiento local (ETL) es claramente el del corrector por sí solo. Sin embargo, si se aplica en modo $P(EC)^\mu E^{1-t}$, con $t \in \{0, 1\}$, el ETL del corrector se verá contaminado por el del predictor.
+
+Sean $\mathscr{L}^*$ y $\mathscr{L}$ los operadores lineales en diferencias asociados al predictor y al corrector, con órdenes $p^*$ y $p$, y constantes de error $C_{p^*+1}^*$ y $C_{p+1}$, respectivamente. Bajo la \textbf{hipótesis de localización}:
+\[
+    y_{n+j}^{[\nu]} = y(x_{n+j}), \qquad j = 0, 1, \dots, k-1,
+\]
+denotamos por $\tilde{y}_{n+k}^{[\nu]}$ las aproximaciones a $y(x_{n+k})$ generadas bajo dicha hipótesis. Suponiendo que $y(x) \in C^{\hat{p}+1}$, donde $\hat{p} = \max(p^*, p)$, se cumple que:
+\begin{equation}
+\left.
+\begin{aligned}
+    \mathscr{L}^*[y(x); h] &= C_{p^*+1}^*\, h^{p^*+1} y^{(p^*+1)}(x) + \mathcal{O}(h^{p^*+2}), \\
+    \mathscr{L}[y(x); h] &= C_{p+1}\, h^{p+1} y^{(p+1)}(x) + \mathcal{O}(h^{p+2}).
+\end{aligned}
+\right\}
+\tag{4.6} \label{4.6}
+\end{equation}
+
+\subsection{Error en el paso predictor}
+
+Para el predictor (normalizado con $\alpha_k^* = 1$), la solución exacta y la aproximación numérica satisfacen respectivamente:
+\begin{align*}
+    \sum_{j=0}^{k} \alpha_j^* y(x_{n+j}) &= h \sum_{j=0}^{k-1} \beta_j^* f\!\left(x_{n+j}, y(x_{n+j})\right) + \mathscr{L}^*[y(x_n); h], \\
+    \tilde{y}_{n+k}^{[0]} + \sum_{j=0}^{k-1} \alpha_j^* y_{n+j}^{[\mu]} &= h \sum_{j=0}^{k-1} \beta_j^* f\!\left(x_{n+j}, y_{n+j}^{[\mu-t]}\right). \tag{4.7}  \label{4.7}
+\end{align*}
+Restando ambas ecuaciones y aplicando la hipótesis de localización junto con \eqref{4.6}, se obtiene:
+\begin{equation}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[0]} = C_{p^*+1}^*\, h^{p^*+1} y^{(p^*+1)}(x_n) + \mathcal{O}(h^{p^*+2}).
+    \tag{4.8} \label{4.8}
+\end{equation}
+
+\subsection{Error en los pasos correctores}
+
+Para el corrector en modo $P(EC)^\mu E^{1-t}$ (normalizado con $\alpha_k = 1$), las ecuaciones correspondientes a \eqref{4.7} son:
+\begin{align*}
+    \sum_{j=0}^{k} \alpha_j y(x_{n+j}) &= h \sum_{j=0}^{k} \beta_j f\!\left(x_{n+j}, y(x_{n+j})\right) + \mathscr{L}[y(x_n); h], \\
+    \tilde{y}_{n+k}^{[\nu+1]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} &= h\beta_k f\!\left(x_{n+k}, \tilde{y}_{n+k}^{[\nu]}\right) + h \sum_{j=0}^{k-1} \beta_j f\!\left(x_{n+j}, y_{n+j}^{[\mu-t]}\right), \quad \nu = 0, 1, \dots, \mu-1.
+\end{align*}
+Restando y aplicando la hipótesis de localización, resulta:
+\begin{align}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\nu+1]} &= h\beta_k \left[ f\!\left(x_{n+k}, y(x_{n+k})\right) - f\!\left(x_{n+k}, \tilde{y}_{n+k}^{[\nu]}\right) \right] + \mathscr{L}[y(x_n); h] \nonumber \\
+    &= h\beta_k \overline{\frac{\partial f}{\partial y}}(x_{n+k}, \eta_\nu) \left[ y(x_{n+k}) - \tilde{y}_{n+k}^{[\nu]} \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) \nonumber \\
+    &\quad + \mathcal{O}(h^{p+2}), \qquad \nu = 0, 1, \dots, \mu-1.
+    \tag{4.9} \label{4.9}
+\end{align}
+
+\subsection{Análisis según la relación entre $p^*$ y $p$: caso $p^* \ge p$}
+
+Sustituyendo \eqref{4.8} en \eqref{4.9} para $\nu = 0$, el primer término del lado derecho es de orden $\mathcal{O}(h^{p^*+2})$. Supongamos que $p^* \ge p$, se tiene $h^{p^*+2} = \mathcal{O}(h^{p+2})$, por lo que queda absorbido en el resto:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\]
+Sustituyendo esta expresión de nuevo en \eqref{4.9} con $\nu = 1$:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\]
+Continuando inductivamente hasta $\nu = \mu - 1$, se concluye que:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\]
+Por tanto, \textbf{si $p^* \ge p$, el error de truncamiento local principal (PLTE) del modo $P(EC)^\mu E^{1-t}$ coincide exactamente, para todo $\mu \ge 1$, con el del corrector por sí solo}. Por tanto, el orden tambi\'en.
+
+\subsection{Caso $p^* = p - 1$}
+
+Sustituyendo \eqref{4.8} en \eqref{4.9} con $\nu = 0$, obtenemos ahora:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} = \left[ \beta_k \overline{\frac{\partial f}{\partial y}} C_p^* y^{(p)}(x_n) + C_{p+1} y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+\]
+Así pues, si $\mu = 1$ (es decir, en modo $PECE^{1-t}$), el PLTE no coincide con el del corrector, aunque el orden del método PC sí es el mismo que el del corrector. Sin embargo, al sustituir sucesivamente en \eqref{4.9}, se obtiene que para $\mu \ge 2$:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}),
+\]
+por lo que el PLTE del método PC pasa a ser el del corrector por sí solo.
+
+\subsection{Caso $p^* = p - 1$}
+
+Sustituyendo \eqref{4.8} en \eqref{4.9} con $\nu = 0$, resulta:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} \left[ C_p^*\, h^p y^{(p)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_p^*\, h^{p+1} y^{(p)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \left[ \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}). \tag{4.10}\label{4.10}
+\end{align*}
+Por tanto, si $\mu = 1$, el orden del método PC es únicamente $p - 1$. Sustituyendo \eqref{4.10} en \eqref{4.9} con $\nu = 1$ se obtiene:
+$$\begin{aligned} y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \overline{\frac{\partial f}{\partial y}} \left\{ \left[ \beta_k \overline{\frac{\partial f}{\partial y}} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\ &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\ &= \underbrace{\beta_k \overline{\frac{\partial f}{\partial y}} \left[ \beta_k \overline{\frac{\partial f}{\partial y}} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+2}}_{\mathcal{O}(h^{p+2})} + \underbrace{h\beta_k \overline{\frac{\partial f}{\partial y}}\,\mathcal{O}(h^{p+2})}_{\mathcal{O}(h^{p+3})} \\ &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\ &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}). \end{aligned}$$
+de modo que para $\mu = 2$ el orden del método PC coincide con el del corrector, pero sus PLTE no son idénticos. Sustituciones sucesivas en \eqref{4.9} muestran que para $\mu \ge 3$:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}),
+\]
+y el PLTE vuelve a ser el del corrector por sí solo.
+\subsection{Caso $p^* = p - 2$}
+
+Al sustituir $p^* = p - 2$ en \eqref{4.8}, el error del predictor es:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[0]} = C_{p-1}^*\, h^{p-1} y^{(p-1)}(x_n) + \mathcal{O}(h^p).
+\]
+
+\paragraph{1.ª corrección ($\nu = 0$):} Sustituyendo en \eqref{4.9}, resulta:
+\begin{align}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} \left[ C_{p-1}^*\, h^{p-1} y^{(p-1)}(x_n) + \mathcal{O}(h^p) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
+    &= \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
+    &= \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}).
+    \tag{4.10}\label{4.10}
+\end{align}
+Por tanto, si $\mu = 1$, el orden del método PC es únicamente $p - 1$.
+
+\paragraph{2.ª corrección ($\nu = 1$):} Sustituyendo \eqref{4.10} en \eqref{4.9}, se obtiene:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1}  \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &=  \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1}  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2} C_{p-1}^*\, h^{p+1} y^{(p-1)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \left[  \beta_k^2  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1}  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2}C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+\end{align*}
+Para $\mu = 2$, el orden del método PC coincide con el del corrector, pero sus PLTE no son idénticos.
+
+\paragraph{3.ª corrección ($\nu = 2$):} Sustituyendo nuevamente en \eqref{4.9}:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[3]} &= h\beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_3} \left\{ \left[  \beta_k^2  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2} C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\
+    &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \mathcal{O}(h^{p+2}) + \mathcal{O}(h^{p+3}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\end{align*}
+Así, para $\mu \ge 3$, el PLTE pasa a ser el del corrector por sí solo.
+\subsection{Resumen general}
+
+El orden y el PLTE de un método PC dependen de la diferencia entre $p^*$ y $p$, así como del número de correcciones $\mu$:
+\begin{enumerate}
+    \item[(i)] Si $p^* \ge p$ (o si $p^* < p$ y $\mu > p - p^*$), el método PC y el corrector tienen el \textbf{mismo orden y el mismo PLTE}.
+    \item[(ii)] Si $p^* < p$ y $\mu = p - p^*$, el método PC y el corrector tienen el \textbf{mismo orden, pero distinto PLTE}.
+    \item[(iii)] Si $p^* < p$ y $\mu \le p - p^* - 1$, el orden del método PC es $p^* + \mu$ ($< p$).
+\end{enumerate}
+
+\noindent \textbf{Nota:} Los modos $P(EC)^\mu E$ y $P(EC)^\mu$ tienen siempre el mismo orden y el mismo PLTE.
+
+
+\section{Regi\'on de estabilidad}
+Al igual que en los métodos lineales multipaso, la estabilidad lineal de un par predictor-corrector (PC) se estudia aplicándolo a la \textbf{ecuación de prueba de Dahlquist}:
+\[
+    y' = \lambda y, \qquad \lambda \in \mathbb{C},
+\]
+con paso fijo $h > 0$, definiendo el parámetro complejo $\hat{h} = h\lambda$ (también denotado $z = h\lambda$).
+
+\subsection{Cómo calcular la región de estabilidad}
+
+Sean $\rho^*(r), \sigma^*(r)$ los polinomios característicos primero y segundo del predictor, y $\rho(r), \sigma(r)$ los del corrector (normalizados con $\alpha_k^* = \alpha_k = 1$).
+
+\paragraph{Paso 1: Obtener el polinomio de estabilidad $\pi(r, \hat{h})$.}
+Al aplicar el modo $P(EC)^\mu E^{1-t}$ a $y' = \lambda y$ y eliminar las aproximaciones intermedias $y_{n+k}^{[\nu]}$, se obtiene una ecuación en diferencias lineal cuyo polinomio característico (llamado \textbf{polinomio de estabilidad}) depende del modo elegido. Definiendo:
+\[
+    H = \hat{h}\beta_k, \qquad M_\mu(H) = \frac{H^\mu(1 - H)}{1 - H^\mu},
+\]
+se obtienen los siguientes polinomios de estabilidad:
+\begin{itemize}
+    \item \textbf{Modo $P(EC)^\mu E$ ($t = 0$):}
+    \[
+        \pi_{P(EC)^\mu E}(r, \hat{h}) = \rho(r) - \hat{h}\sigma(r) + M_\mu(H)\left[\rho^*(r) - \hat{h}\sigma^*(r)\right] = 0.
+    \]
+    En el caso particular $\mu = 1$ (\textbf{modo $PECE$}), como $M_1(H) = H = \hat{h}\beta_k$, queda:
+    \[
+        \pi_{PECE}(r, \hat{h}) = \rho(r) - \hat{h}\sigma(r) + \hat{h}\beta_k\left[\rho^*(r) - \hat{h}\sigma^*(r)\right] = 0.
+    \]
+    \item \textbf{Modo $P(EC)^\mu$ ($t = 1$):}
+    \[
+        \pi_{P(EC)^\mu}(r, \hat{h}) = \beta_k r^k\left[\rho(r) - \hat{h}\sigma(r)\right] + M_\mu(H)\left[\rho^*(r)\sigma(r) - \rho(r)\sigma^*(r)\right] = 0.
+    \]
+    Para $\mu = 1$ (\textbf{modo $PEC$}), dividiendo por $\beta_k$ resulta:
+    \[
+        \pi_{PEC}(r, \hat{h}) = r^k\left[\rho(r) - \hat{h}\sigma(r)\right] + \hat{h}\left[\rho^*(r)\sigma(r) - \rho(r)\sigma^*(r)\right] = 0.
+    \]
+\end{itemize}
+
+\paragraph{Paso 2: Definición de la región de estabilidad absoluta $\mathcal{R}_A$.}
+Un punto $\hat{h} \in \mathbb{C}$ pertenece a la región de estabilidad absoluta $\mathcal{R}_A$ si todas las raíces $r_s(\hat{h})$ del polinomio de estabilidad satisfacen la condición de estabilidad estricta:
+\[
+    |r_s(\hat{h})| < 1 \quad \text{para toda raíz } r_s \text{ de } \pi(r, \hat{h}) = 0.
+\]
+
+\paragraph{Paso 3: Trazado de la frontera $\partial\mathcal{R}_A$ (Método del lugar de la frontera).}
+Para determinar $\partial\mathcal{R}_A$, se impone que al menos una raíz esté sobre la circunferencia unidad, es decir, $r = e^{i\theta}$ con $\theta \in [0, 2\pi)$, y se resuelve la ecuación:
+\[
+    \pi\!\left(e^{i\theta}, \hat{h}\right) = 0
+\]
+para hallar $\hat{h}(\theta)$ en función de $\theta$:
+\begin{enumerate}
+    \item Como los coeficientes son reales, la región es \textbf{simétrica respecto al eje real}, por lo que basta con calcularla para $\theta \in [0, \pi]$ (semiplano superior $\operatorname{Im}(\hat{h}) \ge 0$).
+    \item A diferencia de un método multipaso puro (donde $\hat{h} = \rho(e^{i\theta})/\sigma(e^{i\theta})$ se despeja directamente), en un método PC la ecuación $\pi(e^{i\theta}, \hat{h}) = 0$ es un polinomio en $\hat{h}$ de grado mayor que $1$, por lo que se resuelve numéricamente (o mediante la fórmula cuadrática en el caso $PECE$) para cada $\theta$.
+    \item Finalmente, para decidir qué lado de la curva corresponde a $\mathcal{R}_A$, se evalúan las raíces en un punto de prueba (o se recuerda que ningún método PC convergente puede contener el eje real positivo en un entorno del origen).
+\end{enumerate}
+
+\subsection{Regiones de estabilidad para métodos ABM (Figura 4.1)}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+    scale=1.65,
+    >=Stealth,
+    axis/.style={thick, black},
+    pece/.style={thick, blue!80!black, fill=blue!12, fill opacity=0.65},
+    pec2/.style={thick, teal!80!black, fill=teal!14, fill opacity=0.65},
+    pe/.style={thick, orange!85!black, fill=orange!15, fill opacity=0.65},
+    pec/.style={thick, red!75!black, fill=red!18, fill opacity=0.70},
+    lbl/.style={font=\scriptsize, anchor=east},
+    arr/.style={->, thin, black!80}
+]
+
+% Macro auxiliar para dibujar los ejes de cada subfigura
+\newcommand{\drawaxes}[1]{
+    \draw[axis] (-2.25,0) -- (0.35,0);
+    \draw[axis] (0,0) -- (0,2.15);
+    % Marcas eje real
+    \draw (-2,0.04) -- (-2,-0.04) node[below, font=\scriptsize] {$-2$};
+    \draw (-1,0.04) -- (-1,-0.04) node[below, font=\scriptsize] {$-1$};
+    % Marcas eje imaginario
+    \draw (-0.04,1) -- (0.04,1) node[right, font=\scriptsize] {$i$};
+    \draw (-0.04,2) -- (0.04,2) node[right, font=\scriptsize] {$2i$};
+    % Etiqueta de k
+    \node[font=\footnotesize] at (-1.1,-0.45) {$k = #1$};
+}
+
+% ======================== k = 1 ========================
+\begin{scope}[shift={(0,0)}]
+    % PE (Euler explícito: semicírculo exacto centrado en -1 de radio 1)
+    \draw[pe] (-2,0) arc[start angle=180, end angle=0, radius=1] -- cycle;
+    % PECE (|1 + z + z^2| <= 1)
+    \draw[pece] plot[smooth] coordinates {
+        (-1,0) (-1.06,0.40) (-1.00,0.80) (-0.80,1.16)
+        (-0.50,1.32) (-0.20,1.22) (0,1.00) (0.05,0.65) (0.02,0.30) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-0.90,0) (-0.78,0.38) (-0.55,0.68) (-0.25,0.82)
+        (0.05,0.82) (0.24,0.70) (0.22,0.52) (0.08,0.28) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.67,0) (-0.62,0.28) (-0.45,0.52) (-0.20,0.62) (-0.03,0.48) (0,0)
+    } -- cycle;
+
+    \drawaxes{1}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.88,1.12);
+    \draw[arr] (l2.east) -- (-0.42,0.76);
+    \draw[arr] (l3.east) -- (-1.68,0.73);
+    \draw[arr] (l4.east) -- (-0.56,0.42);
+\end{scope}
+
+% ======================== k = 2 ========================
+\begin{scope}[shift={(3.9,0)}]
+    % PECE
+    \draw[pece] plot[smooth] coordinates {
+        (-1.95,0) (-1.65,0.18) (-1.35,0.62) (-1.05,1.05)
+        (-0.70,1.30) (-0.30,1.38) (0.0,1.30) (0.12,1.14) (0.06,0.82) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-1.42,0) (-1.15,0.26) (-0.85,0.62) (-0.50,0.90)
+        (-0.15,1.02) (0.18,1.06) (0.06,0.80) (0,0.52) (0,0)
+    } -- cycle;
+    % PE (AB2)
+    \draw[pe] plot[smooth] coordinates {
+        (-1.00,0) (-0.92,0.30) (-0.74,0.60) (-0.48,0.80)
+        (-0.22,0.82) (-0.05,0.65) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.50,0) (-0.46,0.25) (-0.30,0.48) (-0.08,0.65)
+        (0.12,0.74) (0.03,0.48) (0,0)
+    } -- cycle;
+
+    \drawaxes{2}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.85,1.22);
+    \draw[arr] (l2.east) -- (-0.55,0.88);
+    \draw[arr] (l3.east) -- (-0.72,0.62);
+    \draw[arr] (l4.east) -- (-0.36,0.42);
+\end{scope}
+
+% ======================== k = 3 ========================
+\begin{scope}[shift={(0,-3.1)}]
+    % PECE
+    \draw[pece] plot[smooth] coordinates {
+        (-1.73,0) (-1.40,0.28) (-1.05,0.62) (-0.65,0.95)
+        (-0.25,1.15) (0.24,1.24) (0.08,0.96) (0,0.70) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-1.00,0) (-0.90,0.25) (-0.70,0.55) (-0.40,0.78)
+        (-0.10,0.88) (0.02,0.88) (0,0.62) (0,0)
+    } -- cycle;
+    % PE (AB3)
+    \draw[pe] plot[smooth] coordinates {
+        (-0.55,0) (-0.52,0.25) (-0.38,0.48) (-0.18,0.65)
+        (0.06,0.75) (0.01,0.52) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.30,0) (-0.28,0.16) (-0.18,0.30) (-0.05,0.36) (0,0.35) (0,0)
+    } -- cycle;
+
+    \drawaxes{3}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.68,0.95);
+    \draw[arr] (l2.east) -- (-0.52,0.70);
+    \draw[arr] (l3.east) -- (-0.36,0.48);
+    \draw[arr] (l4.east) -- (-0.20,0.26);
+\end{scope}
+
+% ======================== k = 4 ========================
+\begin{scope}[shift={(3.9,-3.1)}]
+    % PECE
+    \draw[pece] plot[smooth] coordinates {
+        (-1.28,0) (-1.12,0.25) (-0.85,0.55) (-0.50,0.78)
+        (-0.18,0.90) (0,0.92) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-0.85,0) (-0.78,0.22) (-0.58,0.45) (-0.30,0.60)
+        (0,0.66) (0,0)
+    } -- cycle;
+    % PE (AB4)
+    \draw[pe] plot[smooth] coordinates {
+        (-0.30,0) (-0.28,0.18) (-0.18,0.34) (-0.05,0.42)
+        (0,0.43) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.16,0) (-0.14,0.10) (-0.08,0.17) (0,0.19) (0,0)
+    } -- cycle;
+
+    \drawaxes{4}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.52,0.78);
+    \draw[arr] (l2.east) -- (-0.40,0.56);
+    \draw[arr] (l3.east) -- (-0.20,0.32);
+    \draw[arr] (l4.east) -- (-0.11,0.14);
+\end{scope}
+
+\end{tikzpicture}
+    \caption*{Regiones de estabilidad absoluta (semiplano superior) para los métodos Adams-Bashforth-Moulton (ABM) de orden $k = 1, 2, 3, 4$ en los modos $PECE$, $P(EC)^2$, $PE$ y $PEC$ (Lambert, Fig.~4.1).}
+    \label{fig:estabilidad_abm}
+\end{figure}
+
+De la Figura~\ref{fig:estabilidad_abm} se extraen las siguientes conclusiones fundamentales:
+\begin{itemize}
+    \item \textbf{Ventaja de la evaluación final ($P(EC)^\mu E$ frente a $P(EC)^\mu$):} Aunque ambos modos tienen el mismo orden y el mismo PLTE, el polinomio $\pi_{P(EC)^\mu E}(r, \hat{h})$ tiene grado $k$, mientras que $\pi_{P(EC)^\mu}(r, \hat{h})$ tiene grado $2k$. Al tener que controlar el doble de raíces dentro del disco unidad, el modo $P(EC)^\mu$ presenta regiones de estabilidad notablemente más pequeñas. En particular, $PECE$ ofrece una región mayor que $P(EC)^2$ con el mismo coste de $2$ evaluaciones de $f$ por paso.
+    \item \textbf{Comparación con el predictor solo ($PE$):} La curva $PE$ corresponde al método explícito de Adams-Bashforth sin corrección. Se observa que aplicar $PEC$ (sin evaluación final) puede incluso empeorar la estabilidad respecto a $PE$, mientras que $PECE$ amplía significativamente la región para $k \ge 2$.
+    \item \textbf{Efecto del orden $k$:} A medida que aumenta el orden $k$ del método ABM, las regiones de estabilidad absoluta se reducen progresivamente, imponiendo restricciones más severas sobre el paso $h$ en problemas rígidos.
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Programaci\'on de un m\'etodo Multipaso}
+
+\begin{lstlisting}[language=Mathematica]
+\[Omega] = 1;
+\[Epsilon] = 10^-2;
+f[x_, Y_] := {Y[[2]], -\[Omega]^2*Y[[1]] + \[Epsilon]*Y[[1]]^3 + x};
+h = 0.1;
+xn = x0 = 1;
+Y0 = {1, 0};
+xf = 2;
+
+kp = 5; 
+kc = 6;
+k = Max[kp, kc];
+Ncor = 3;
+Nit = IntegerPart[(xf - xn)/h];
+
+(**********fin toma datos***********)
+
+s = NDSolve[{y1'[x] == f[x, {y1[x], y2[x]}][[1]], 
+    y2'[x] == f[x, {y1[x], y2[x]}][[2]], y1[x0] == Y0[[1]], 
+    y2[x0] == Y0[[2]]}, {y1, y2}, {x, x0 - k*h, xf}, 
+   AccuracyGoal -> 36, WorkingPrecision -> 36, 
+   InterpolationOrder -> All];
+Y[x_] := Evaluate[{y1[x], y2[x]} /. s[[1]]];
+
+Yn = Y0;
+soly = {{xn, Yn[[1]]}};
+solyp = {{xn, Yn[[2]]}};
+err = {{xn, Abs[Yn[[1]] - Y[xn][[1]]]}};
+
+GAB[\[Xi]_] := -\[Xi]/((1 - \[Xi])*Log[1 - \[Xi]]);
+GAM[\[Xi]_] := -\[Xi]/Log[1 - \[Xi]];
+\[Alpha] = 
+  CoefficientList[Normal[Series[GAB[\[Xi]], {\[Xi], 0, kp}]], \[Xi]];
+\[Beta] = 
+  CoefficientList[Normal[Series[GAM[\[Xi]], {\[Xi], 0, kc}]], \[Xi]];
+
+dif = Table[f[xn - i*h, Y[xn - i*h]], {i, 0, k}];
+Do[Do[dif[[i]] = dif[[i - 1]] - dif[[i]], {i, k + 1, j + 1, -1}], {j, 
+   1, k}]; 
+
+Do[
+  (* Predictor *)
+  Ynp = Yn + h*\[Alpha] . Take[dif, kp + 1];
+  xn = xn + h;
+  
+  (* Corrector *)
+  Do[ 
+   difn1 = Prepend[dif, f[xn, Ynp]];
+   Do[difn1[[j + 1]] = difn1[[j]] - difn1[[j + 1]], {j, 1, kc}];
+   difn1 = Delete[difn1, Length[difn1]];
+   Ynp = Yn + h*(\[Beta] . Take[difn1, kc + 1]);
+   , {c, 1, Ncor}];
+  
+  Yn = Ynp;
+  PrependTo[dif, f[xn, Yn]];
+  Do[dif[[j + 1]] = dif[[j]] - dif[[j + 1]], {j, 1, k}];
+  dif = Delete[dif, Length[dif]];
+  AppendTo[soly, {xn, Yn[[1]]}];
+  AppendTo[solyp, {xn, Yn[[2]]}];
+  AppendTo[err, {xn, Abs[Yn[[1]] - Y[xn][[1]]]}];
+  , {i, 1, Nit}];
+
+
+ListLinePlot[err, PlotStyle -> Red]
+ListLinePlot[{soly, solyp}, PlotStyle -> {Green, Blue}, 
+ PlotRange -> All, PlotLegends -> {"y(x)", "y'(x)"}]
+\end{lstlisting}
 
 
 
