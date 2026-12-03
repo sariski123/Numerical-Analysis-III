@@ -1424,11 +1424,270 @@ De la Figura~\ref{fig:estabilidad_abm} se extraen las siguientes conclusiones fu
     \item \textbf{Comparación con el predictor solo ($PE$):} La curva $PE$ corresponde al método explícito de Adams-Bashforth sin corrección. Se observa que aplicar $PEC$ (sin evaluación final) puede incluso empeorar la estabilidad respecto a $PE$, mientras que $PECE$ amplía significativamente la región para $k \ge 2$.
     \item \textbf{Efecto del orden $k$:} A medida que aumenta el orden $k$ del método ABM, las regiones de estabilidad absoluta se reducen progresivamente, imponiendo restricciones más severas sobre el paso $h$ en problemas rígidos.
 \end{itemize}
+\section{Fórmulas BDF (Problemas \textit{Stiff})}
 
+Para construir las fórmulas de diferenciación regresiva (\textit{Backward Differentiation Formulas}, BDF), consideramos el polinomio de interpolación de Newton en diferencias regresivas que interpola a la solución $y(x)$ en los $k+1$ nodos $(x_n, y_n), (x_{n-1}, y_{n-1}), \dots, (x_{n-k}, y_{n-k})$:
+\[
+    p(x) = p(x_n + sh) = \sum_{i=0}^{k} (-1)^i \binom{-s}{i} \nabla^i y_n, \qquad \text{con } s = \frac{x - x_n}{h}.
+\]
+Derivando $p(x)$ respecto de $x$ (usando $\frac{d}{dx} = \frac{1}{h}\frac{d}{ds}$) e imponiendo que dicha derivada coincida con la ecuación diferencial $y' = f(x, y(x))$ en un nodo concreto, se obtienen dos familias de esquemas:
 
+\begin{itemize}
+    \item \textbf{Esquema BDF implícito (evaluando en $x = x_n$, es decir, $s = 0$):}
+    \[
+        \left. (p(x))' \right|_{x=x_n} = f_n \iff \left. \frac{d}{ds}(p(s)) \right|_{s=0} = h f_n
+    \]
+    lo que conduce al esquema:
+    \begin{equation}
+        \sum_{i=0}^{k} \delta_i \nabla^i y_n = h f_n. \tag{1}\label{eq:bdf_imp}
+    \end{equation}
 
+    \item \textbf{Esquema BDF explícito (evaluando en $x = x_{n-j}$, con $j = 1, \dots, k$):}
+    \[
+        \left. (p(x))' \right|_{x=x_{n-j}} = f_{n-j}.
+    \]
+    En particular, para $j = 1$ ($s = -1$):
+    \begin{equation}
+        \left. \frac{d}{ds}(p(s)) \right|_{s=-1} = h f_{n-1} \iff \sum_{i=0}^{k} \gamma_i \nabla^i y_n = h f_{n-1}. \tag{2} \label{eq:bdf_exp}
+    \end{equation}
+\end{itemize}
 
+\subsection*{Definición y función generatriz del BDF implícito}
 
+\textbf{Definición:} Se llama \textbf{método BDF implícito de $k$ pasos} al esquema \eqref{eq:bdf_imp}, donde los coeficientes $\{\delta_i\}_{i=1}^{k}$ son los del desarrollo de Maclaurin de la función generatriz:
+\begin{align*}
+    G(\xi) = \sum_{i=0}^{\infty} \delta_i \xi^i &= \sum_{i=0}^{\infty} \left. \frac{d}{ds} \binom{-s}{i} (-\xi)^i \right|_{s=0} \\
+    &= \left. \frac{d}{ds} (1 - \xi)^{-s} \right|_{s=0} \\
+    &= -\ln(1 - \xi) = \sum_{i=1}^{\infty} \frac{1}{i}\,\xi^i.
+\end{align*}
+Por tanto, $\delta_0 = 0$ y $\delta_i = \dfrac{1}{i}$ para todo $i \ge 1$, por lo que la fórmula BDF implícita de $k$ pasos se escribe explícitamente como:
+\[
+    \sum_{i=1}^{k} \frac{1}{i}\,\nabla^i y_n = h f_n.
+\]
+
+\subsection*{Definición y función generatriz del BDF explícito}
+
+\textbf{Definición:} Se llama \textbf{método BDF explícito de $k$ pasos} ($k > 1$) al esquema obtenido al evaluar la derivada del polinomio interpolador en $s = -1$ (en lugar de $s = 0$ como en el BDF implícito). Sus coeficientes $\{\gamma_i\}_{i=0}^{k}$ provienen del desarrollo de Maclaurin de la función generatriz:
+\[
+    G_{\text{exp}}(\xi) = \left. \frac{d}{ds}(1 - \xi)^{-s} \right|_{s=-1} = \left. -(1 - \xi)^{-s}\ln(1 - \xi) \right|_{s=-1} = -(1 - \xi)\ln(1 - \xi).
+\]
+
+\begin{itemize}
+    \item \textbf{Observación (ejemplo para $k = 2$ pasos):}
+    \begin{align*}
+        \text{BDF implícito:} \quad & \delta_0 y_n + \delta_1 \nabla y_n + \delta_2 \nabla^2 y_n = h f_n, \\
+        \text{BDF explícito:} \quad & \gamma_0 y_n + \gamma_1 \nabla y_n + \gamma_2 \nabla^2 y_n = h f_{n-1}.
+    \end{align*}
+
+    \item \textbf{Orden y error de truncamiento local:}
+    Al truncar la serie en la diferencia $k$-ésima, el término principal del error de truncamiento local es de orden $k+1$, por lo que ambos métodos (implícito y explícito de $k$ pasos) tienen \textbf{orden $p = k$}:
+    \begin{align*}
+        \text{BDF implícito:} \quad & \delta_{k+1} \nabla^{k+1} y_n + \mathcal{O}(h^{k+2}) = \delta_{k+1} h^{k+1} y^{(k+1)}(x_n) + \mathcal{O}(h^{k+2}), \\
+        \text{BDF explícito:} \quad & \gamma_{k+1} \nabla^{k+1} y_n + \mathcal{O}(h^{k+2}) = \gamma_{k+1} h^{k+1} y^{(k+1)}(x_n) + \mathcal{O}(h^{k+2}).
+    \end{align*}
+\end{itemize}
+
+\subsection*{Región de estabilidad de los métodos BDF (Lambert, pp.~98, 100)}
+
+En los métodos BDF implícitos (para $k \le 6$), la región de estabilidad absoluta incluye siempre el \textbf{eje real negativo} completo (son $A_0$-estables y \textit{stiffly stable}).
+
+\begin{itemize}
+    \item \textbf{Ejemplo: BDF implícito de 2 pasos (BDF2).}
+    Desarrollando $\nabla y_n + \frac{1}{2}\nabla^2 y_n = h f_n$ y normalizando el coeficiente de $y_n$ a $1$, se obtiene la fórmula:
+    \[
+        y_n - \frac{4}{3}y_{n-1} + \frac{1}{3}y_{n-2} = \frac{2}{3}h f_n.
+    \]
+    \begin{itemize}
+        \item \textbf{Cero-estabilidad y convergencia:} El primer polinomio característico es:
+        \[
+            \rho(x) = x^2 - \frac{4}{3}x + \frac{1}{3} = 0 \implies x_1 = 1, \quad x_2 = \frac{1}{3}.
+        \]
+        Como todas las raíces cumplen $|x_i| \le 1$ y la raíz de módulo $1$ es simple, el método es \textbf{cero-estable}. Al ser además consistente (orden $2$), por el teorema de Dahlquist es \textbf{convergente}.
+
+        \item \textbf{Región de estabilidad absoluta:} Aplicando el método a la ecuación de prueba $y' = \lambda y$ y denotando $\mu = h\lambda$:
+        \[
+            y_n - \frac{4}{3}y_{n-1} + \frac{1}{3}y_{n-2} = \frac{2\mu}{3} y_n \iff \left(1 - \frac{2\mu}{3}\right)x^2 - \frac{4}{3}x + \frac{1}{3} = 0.
+        \]
+        Multiplicando por $3$, queda $(3 - 2\mu)x^2 - 4x + 1 = 0$, cuyas raíces son:
+        \[
+            x = \frac{4 \pm \sqrt{16 - 4(3 - 2\mu)}}{2(3 - 2\mu)} = \frac{2 \pm \sqrt{1 + 2\mu}}{3 - 2\mu} = \frac{-2 \pm \sqrt{1 + 2\mu}}{-3 + 2\mu}.
+        \]
+        Para trazar la frontera de la región de estabilidad (por ejemplo, con \texttt{RegionPlot} en Mathematica), se impone $|x(\mu)| < 1$ (o $x = e^{i\theta}$ en la frontera).
+    \end{itemize}
+\end{itemize}
+
+\section{Ejercicios: Predictor-Corrector con AB y BDF2}
+
+\subsection*{Ejercicio 1: Predictor AB1 y Corrector BDF2 en modo $PECE$}
+
+\textbf{Enunciado:} Determinar el orden y la región de estabilidad del esquema predictor-corrector con una corrección ($\mu = 1$) tomando como predictor Adams-Bashforth de 1 paso (Euler explícito, orden $p^* = 1$) y como corrector BDF de 2 pasos (orden $p = 2$).
+
+\begin{enumerate}
+    \item \textbf{Orden del método:}
+    Como $p^* = 1$, $p = 2$ (es decir, $p^* = p - 1$) y se realiza $\mu = 1$ corrección, por la teoría general ($\mu = p - p^*$) el método alcanza \textbf{orden $2$} (el mismo que el corrector, aunque su PLTE queda contaminado por el predictor).
+
+    \item \textbf{Polinomio y región de estabilidad:}
+    Aplicamos el método a la ecuación de prueba $y' = \lambda y$ y denotamos $\hat{h} = \lambda h$:
+    \begin{itemize}
+        \item \textbf{Predictor (AB1):}
+        \[
+            y_{n+1} = y_n + h f_n \implies y_{n+1}^P = y_n + \lambda h y_n = (1 + \hat{h})\,y_n.
+        \]
+        \item \textbf{Corrector (BDF2):}
+        \[
+            y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2}{3}h f_{n+1}^P = \frac{2\hat{h}}{3}\,y_{n+1}^P.
+        \]
+    \end{itemize}
+    Sustituyendo $y_{n+1}^P = (1 + \hat{h})\,y_n$ en el corrector:
+    \[
+        y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2\hat{h}}{3}(1 + \hat{h})\,y_n.
+    \]
+    Pasando todo al primer miembro:
+    \[
+        y_{n+1} - \left[ \frac{4}{3} + \frac{2\hat{h}}{3}(1 + \hat{h}) \right] y_n + \frac{1}{3}y_{n-1} = 0.
+    \]
+    El \textbf{polinomio de estabilidad} es:
+    \[
+        \pi(x, \hat{h}) = x^2 - \left[ \frac{4}{3} + \frac{2\hat{h}}{3}(1 + \hat{h}) \right] x + \frac{1}{3} = 0.
+    \]
+    La región de estabilidad absoluta está formada por los $\hat{h} \in \mathbb{C}$ tales que ambas raíces $x_1(\hat{h}), x_2(\hat{h})$ satisfacen $|x_i(\hat{h})| < 1$.\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+
+    % Sombreado del exterior de la curva (región de estabilidad absoluta)
+    \fill[blue!15, even odd rule]
+        (-4.5,-3.5) rectangle (5.5,3.5)
+        plot[domain=0:360, samples=180, variable=\t]
+            ({(1 - cos(\t))^2}, {sin(\t)*(2 - cos(\t))}) -- cycle;
+
+    % Cuadrícula auxiliar suave
+    %\draw[help lines, color=gray!30, step=1] (-4.5,-3.5) grid (5.5,3.5);
+
+    % Borde exacto de la región de inestabilidad
+    \draw[thick, blue!80!black]
+        plot[domain=0:360, samples=180, variable=\t]
+            ({(1 - cos(\t))^2}, {sin(\t)*(2 - cos(\t))}) -- cycle;
+
+    % Ejes coordenados
+    \draw[->, thick] (-4.7,0) -- (5.8,0) node[right, font=\small] {$\operatorname{Re}(\mu)$};
+    \draw[->, thick] (0,-3.7) -- (0,3.8) node[above, font=\small] {$\operatorname{Im}(\mu)$};
+
+    % Marcas en el eje real
+    \foreach \x in {-4,-2,2,4} {
+        \draw (\x,0.1) -- (\x,-0.1) node[below, font=\footnotesize] {$\x$};
+    }
+    % Marcas en el eje imaginario
+    \foreach \y in {-3,-2,-1,1,2,3} {
+        \draw (-0.1,\y) -- (0.1,\y) node[left, font=\footnotesize] {$\y i$};
+    }
+
+    % Etiquetas de las regiones
+    \node[blue!60!black, font=\normalsize] at (-2.5, 2.0) {$\mathcal{R}_A$};
+    \node[black!75, font=\footnotesize] at (2.0, 0.5) {Inestable};
+
+\end{tikzpicture}
+\caption*{Región de estabilidad absoluta $\mathcal{R}_A$ (zona sombreada) del método BDF2 en el plano complejo $\mu = h\lambda$. Al contener todo el semiplano izquierdo $\operatorname{Re}(\mu) < 0$, el método es $A$-estable.}
+\label{fig:reg_est_bdf2}
+\end{figure}
+\end{enumerate}
+
+\bigskip
+\subsection*{Ejercicio 2: Predictor AB2 y Corrector BDF2 en modo $PECE$}
+
+\textbf{Enunciado:} Determinar el orden y la región de estabilidad del esquema predictor-corrector ($\mu = 1$) tomando como predictor Adams-Bashforth de 2 pasos (orden $p^* = 2$) y como corrector BDF de 2 pasos (orden $p = 2$).
+
+\begin{enumerate}
+    \item \textbf{Orden del método:}
+    Como $p^* = p = 2$ y $\mu = 1 \ge 1$, el método tiene \textbf{orden $2$} y exactamente el \textbf{mismo PLTE} que BDF2 por sí solo.
+
+    \item \textbf{Polinomio y región de estabilidad:}
+    Aplicamos ambos métodos a $y' = \lambda y$ (con $\hat{h} = \lambda h$):
+    \begin{itemize}
+        \item \textbf{Predictor (AB2):}
+        \[
+            y_{n+1} = y_n + h\left(f_n + \frac{1}{2}\nabla f_n\right) = y_n + h\left(\frac{3}{2}f_n - \frac{1}{2}f_{n-1}\right).
+        \]
+        Sustituyendo $f_n = \lambda y_n$ y $f_{n-1} = \lambda y_{n-1}$:
+        \[
+            y_{n+1}^P = y_n + \hat{h}\left(\frac{3}{2}y_n - \frac{1}{2}y_{n-1}\right) = \left(1 + \frac{3\hat{h}}{2}\right)y_n - \frac{\hat{h}}{2}y_{n-1}.
+        \]
+        \item \textbf{Corrector (BDF2):}
+        \[
+            y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2\hat{h}}{3}\,y_{n+1}^P.
+        \]
+    \end{itemize}
+    Sustituyendo $y_{n+1}^P$ en el corrector:
+    \[
+        y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2\hat{h}}{3}\left[ \left(1 + \frac{3\hat{h}}{2}\right)y_n - \frac{\hat{h}}{2}y_{n-1} \right].
+    \]
+    Agrupando términos en $y_{n+1}$, $y_n$ e $y_{n-1}$:
+    \[
+        y_{n+1} - \left[ \frac{4}{3} + \frac{2\hat{h}}{3}\left(1 + \frac{3\hat{h}}{2}\right) \right] y_n + \left(\frac{1}{3} + \frac{\hat{h}^2}{3}\right) y_{n-1} = 0.
+    \]
+    El \textbf{polinomio de estabilidad} es:
+    \[
+        \pi(x, \hat{h}) = x^2 - \left( \frac{4}{3} + \frac{2\hat{h}}{3} + \hat{h}^2 \right) x + \frac{1 + \hat{h}^2}{3} = 0.
+    \]
+    Nuevamente, la región de estabilidad absoluta se obtiene imponiendo $|x_i(\hat{h})| < 1$ para las dos raíces del polinomio.
+\end{enumerate}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.75, >=Stealth]
+
+    % Cuadrícula auxiliar suave
+    %\draw[help lines, color=gray!25, step=0.5] (-1.5,-1.7) grid (0.7,1.7);
+
+    % Región de estabilidad absoluta (contorno cerrado)
+    \draw[thick, blue!80!black, fill=blue!15, fill opacity=0.75]
+        plot[smooth cycle] coordinates {
+            ( 0.000,  0.000)
+            ( 0.038,  0.528)
+            ( 0.134,  0.916)
+            ( 0.145,  1.157)
+            ( 0.065,  1.309)
+            (-0.250,  1.392)
+            (-0.603,  1.176)
+            (-0.745,  0.957)
+            (-0.848,  0.669)
+            (-0.926,  0.320)
+            (-1.000,  0.000)
+            (-0.926, -0.320)
+            (-0.848, -0.669)
+            (-0.745, -0.957)
+            (-0.603, -1.176)
+            (-0.250, -1.392)
+            ( 0.065, -1.309)
+            ( 0.145, -1.157)
+            ( 0.134, -0.916)
+            ( 0.038, -0.528)
+        };
+
+    % Ejes coordenados
+    \draw[->, thick] (-1.6,0) -- (0.8,0) node[right, font=\small] {$\operatorname{Re}(\hat{h})$};
+    \draw[->, thick] (0,-1.85) -- (0,1.85) node[above, font=\small] {$\operatorname{Im}(\hat{h})$};
+
+    % Marcas en el eje real
+    \draw (-1,0.05) -- (-1,-0.05) node[below left, font=\footnotesize] {$-1$};
+    \draw (-0.5,0.05) -- (-0.5,-0.05) node[below, font=\footnotesize] {$-0.5$};
+
+    % Marcas en el eje imaginario
+    \foreach \y in {-1,1} {
+        \draw (-0.05,\y) -- (0.05,\y) node[right, font=\footnotesize] {$\y i$};
+    }
+
+    % Puntos extremos notables
+    \fill[blue!80!black] (-0.250,  1.392) circle (1.2pt)
+        node[above left, font=\scriptsize, black] {$-0.25 + 1.39i$};
+    \fill[blue!80!black] (-0.250, -1.392) circle (1.2pt)
+        node[below left, font=\scriptsize, black] {$-0.25 - 1.39i$};
+
+    % Etiqueta de la región
+    \node[blue!60!black, font=\normalsize] at (-0.42, 0.55) {$\mathcal{R}_A$};
+
+\end{tikzpicture}
+\caption*{Región de estabilidad absoluta $\mathcal{R}_A$ del método Predictor-Corrector AB2--BDF2 en modo $PECE$ ($\mu = 1$).}
+\label{fig:reg_est_ej2}
+\end{figure}
 
 
 
@@ -1458,75 +1717,154 @@ De la Figura~\ref{fig:estabilidad_abm} se extraen las siguientes conclusiones fu
 
 
 \newpage
-\section{Programaci\'on de un m\'etodo Multipaso}
+\section{Programaci\'on de un m\'etodo Multipaso Predictor-Corrector AB-AM}
 
 \begin{lstlisting}[language=Mathematica]
+
+(******************************************************************)
+(* 1. DEFINICI\'ON DEL PROBLEMA (EDO DE 2º ORDEN -> SISTEMA DE 1º)*)
+(******************************************************************)
+
 \[Omega] = 1;
 \[Epsilon] = 10^-2;
+
+(* Ecuación original: y'' + \[Omega]^2 y - \[Epsilon] y^3 = x
+   Cambio de variable: Y = {y1, y2} = {y, y'}
+   Sistema: y1' = y2 ;  y2' = -\[Omega]^2 y1 + \[Epsilon] y1^3 + x *)
 f[x_, Y_] := {Y[[2]], -\[Omega]^2*Y[[1]] + \[Epsilon]*Y[[1]]^3 + x};
-h = 0.1;
-xn = x0 = 1;
-Y0 = {1, 0};
-xf = 2;
 
-kp = 5; 
-kc = 6;
-k = Max[kp, kc];
-Ncor = 3;
-Nit = IntegerPart[(xf - xn)/h];
+h = 0.1;         (* Tamaño de paso *)
+xn = x0 = 1;     (* Punto inicial; xn se irá actualizando en el bucle *)
+Y0 = {1, 0};     (* Condiciones iniciales: {y(x0), y'(x0)} *)
+xf = 2;          (* Extremo final del intervalo [1, 2] *)
 
-(**********fin toma datos***********)
+(******************************************************************)
+(* 2. PARÁMETROS DEL MÉTODO PREDICTOR-CORRECTOR P(EC)^Ncor E      *)
+(******************************************************************)
 
+kp = 5;       (* Grado máximo de diferencias regresivas del Predictor AB -> Orden kp+1 = 6 *)
+kc = 6;       (* Grado máximo de diferencias regresivas del Corrector AM -> Orden kc+1 = 7 *)
+k = Max[kp, kc]; (* Historial máximo necesario para construir la tabla de diferencias *)
+Ncor = 3;     (* Número de correcciones -> Esquema P(EC)^3 E *)
+Nit = IntegerPart[(xf - xn)/h]; (* Número total de pasos para llegar de x0 a xf *)
+
+(********** fin toma datos ***********)
+
+(******************************************************************)
+(* 3. SOLUCIÓN DE REFERENCIA ("EXACTA") CON NDSolve               *)
+(******************************************************************)
+
+(* Resolvemos numéricamente con altísima precisión desde x0 - k*h hasta xf:
+   - El tramo [x0 - k*h, x0] sirve para arrancar el método multipaso (valores previos).
+   - El tramo [x0, xf] sirve para medir el error de nuestro algoritmo.
+   - InterpolationOrder -> All evita el error de interpolación cúbica por defecto. *)
 s = NDSolve[{y1'[x] == f[x, {y1[x], y2[x]}][[1]], 
     y2'[x] == f[x, {y1[x], y2[x]}][[2]], y1[x0] == Y0[[1]], 
     y2[x0] == Y0[[2]]}, {y1, y2}, {x, x0 - k*h, xf}, 
    AccuracyGoal -> 36, WorkingPrecision -> 36, 
    InterpolationOrder -> All];
+
+(* Función vectorial Y[x] = {y(x), y'(x)} extraída de NDSolve *)
 Y[x_] := Evaluate[{y1[x], y2[x]} /. s[[1]]];
 
+(* Inicialización de la solución actual y de las listas para graficar *)
 Yn = Y0;
-soly = {{xn, Yn[[1]]}};
-solyp = {{xn, Yn[[2]]}};
-err = {{xn, Abs[Yn[[1]] - Y[xn][[1]]]}};
+soly = {{xn, Yn[[1]]}};                          (* Pares {x, y(x)} *)
+solyp = {{xn, Yn[[2]]}};                         (* Pares {x, y'(x)} *)
+err = {{xn, Abs[Yn[[1]] - Y[xn][[1]]]}};         (* Error absoluto en y(x) *)
 
+(******************************************************************)
+(* 4. COEFICIENTES DE ADAMS EN DIFERENCIAS REGRESIVAS             *)
+(******************************************************************)
+
+(* Funciones generatrices de los coeficientes en diferencias regresivas:
+   - GAB: Adams-Bashforth (explícito, predictor)
+   - GAM: Adams-Moulton (implícito, corrector) *)
 GAB[\[Xi]_] := -\[Xi]/((1 - \[Xi])*Log[1 - \[Xi]]);
 GAM[\[Xi]_] := -\[Xi]/Log[1 - \[Xi]];
+
+(* Desarrollo de Taylor en \[Xi]=0 para extraer los vectores de coeficientes:
+   \[Alpha] = {\[Gamma]_0, \[Gamma]_1, ..., \[Gamma]_kp}
+   \[Beta]  = {\[Gamma]*_0, \[Gamma]*_1, ..., \[Gamma]*_kc} *)
 \[Alpha] = 
   CoefficientList[Normal[Series[GAB[\[Xi]], {\[Xi], 0, kp}]], \[Xi]];
 \[Beta] = 
   CoefficientList[Normal[Series[GAM[\[Xi]], {\[Xi], 0, kc}]], \[Xi]];
 
+(******************************************************************)
+(* 5. TABLA INICIAL DE DIFERENCIAS REGRESIVAS EN x0               *)
+(******************************************************************)
+
+(* Evaluamos f en los k+1 nodos hacia atrás: {f_n, f_{n-1}, ..., f_{n-k}} *)
 dif = Table[f[xn - i*h, Y[xn - i*h]], {i, 0, k}];
-Do[Do[dif[[i]] = dif[[i - 1]] - dif[[i]], {i, k + 1, j + 1, -1}], {j, 
-   1, k}]; 
+
+(* Doble bucle para transformar 'dif' en {\nabla^0 f_n, \nabla^1 f_n, ..., \nabla^k f_n}:
+   - j controla el orden de la diferencia (de 1 a k).
+   - i recorre el vector de derecha a izquierda (paso -1) para no sobrescribir
+     valores que aún se necesitan en esa misma pasada. *)
+Do[Do[dif[[i]] = dif[[i - 1]] - dif[[i]], {i, k + 1, j + 1, -1}], {j, 1, k}];
+
+(******************************************************************)
+(* 6. BUCLE PRINCIPAL DE INTEGRACIÓN: P(EC)^3 E                   *)
+(******************************************************************)
 
 Do[
-  (* Predictor *)
+  (* --- ETAPA P (Predictor: Adams-Bashforth) --- *)
+  (* Usamos solo las primeras kp+1 diferencias de 'dif' (producto escalar con '.') *)
   Ynp = Yn + h*\[Alpha] . Take[dif, kp + 1];
-  xn = xn + h;
+  xn = xn + h; (* Avanzamos al nuevo nodo x_{n+1} *)
   
-  (* Corrector *)
+  (* --- ETAPAS (EC)^Ncor (Evaluación y Corrección: Adams-Moulton) --- *)
   Do[ 
+   (* E: Creamos una copia temporal 'difn1' metiendo f(x_{n+1}, Ynp) al principio.
+      Se usa copia temporal para NO machacar 'dif' (que guarda las diferencias en x_n)
+      durante las Ncor iteraciones del corrector. *)
    difn1 = Prepend[dif, f[xn, Ynp]];
+   
+   (* Actualizamos la fila de diferencias regresivas en x_{n+1} hasta orden kc *)
    Do[difn1[[j + 1]] = difn1[[j]] - difn1[[j + 1]], {j, 1, kc}];
+   
+   (* Eliminamos el último elemento sobrante para mantener el tamaño de la lista *)
    difn1 = Delete[difn1, Length[difn1]];
+   
+   (* C: Recalculamos Ynp con Adams-Moulton partiendo SIEMPRE del punto base Yn *)
    Ynp = Yn + h*(\[Beta] . Take[difn1, kc + 1]);
    , {c, 1, Ncor}];
   
+  (* Aceptamos la última corrección como la solución definitiva Y_{n+1} *)
   Yn = Ynp;
+  
+  (* --- ETAPA E FINAL (Re-evaluación y actualización definitiva de 'dif') --- *)
+  (* Metemos f(x_{n+1}, Y_{n+1}) en 'dif' y actualizamos las diferencias para el paso siguiente *)
   PrependTo[dif, f[xn, Yn]];
   Do[dif[[j + 1]] = dif[[j]] - dif[[j + 1]], {j, 1, k}];
   dif = Delete[dif, Length[dif]];
+  
+  (* Guardamos solución numérica y error absoluto en el nodo actual *)
   AppendTo[soly, {xn, Yn[[1]]}];
   AppendTo[solyp, {xn, Yn[[2]]}];
   AppendTo[err, {xn, Abs[Yn[[1]] - Y[xn][[1]]]}];
   , {i, 1, Nit}];
 
+(******************************************************************)
+(* 7. REPRESENTACIÓN GRÁFICA                                      *)
+(******************************************************************)
 
-ListLinePlot[err, PlotStyle -> Red]
+ListLinePlot[err, PlotStyle -> Red] (* Evolución del error en y(x) *)
 ListLinePlot[{soly, solyp}, PlotStyle -> {Green, Blue}, 
- PlotRange -> All, PlotLegends -> {"y(x)", "y'(x)"}]
+ PlotRange -> All, PlotLegends -> {"y(x)", "y'(x)"}] (* Solución y derivada *)
 \end{lstlisting}
+
+\subsection*{Puntos clave para el examen}
+\begin{itemize}
+\item \textbf{Esquema implementado:} Es un método $P(EC)^3E$ (1 predicción, 3 pares evaluación-corrección y 1 evaluación final para actualizar \texttt{dif}) con predictor \textbf{Adams-Bashforth de orden 6} ($k_p = 5$) y corrector \textbf{Adams-Moulton de orden 7} ($k_c = 6$).\item \textbf{Por qué existe \texttt{difn1} dentro del corrector:} Cada iteración del corrector necesita combinar la nueva evaluación $f(x_{n+1}, Y_{n+1}^{(c-1)})$ con las diferencias regresivas del paso $x_n$ almacenadas en \texttt{dif}. Si se modificase \texttt{dif} directamente en la primera corrección, se perdería el historial de $x_n$ necesario para la segunda y tercera corrección.
+
+\item \textbf{Por qué el corrector suma sobre \texttt{Yn} y no sobre \texttt{Ynp}:} Tanto Adams-Bashforth como Adams-Moulton son fórmulas del tipo
+\[Y_{n+1} = Y_n + h \sum_{j=0}^{k} \gamma_j \nabla^j f.\]
+Solo cambia la aproximación de la integral; el punto base de partida es siempre $Y_n$.
+
+\item \textbf{Por qué \texttt{Take[dif, kp + 1]}:} El vector \texttt{dif} se construye con tamaño $k + 1 = \max(k_p, k_c) + 1 = 7$ elementos, mientras que el vector $\alpha$ del predictor solo tiene $k_p + 1 = 6$ coeficientes. Sin \texttt{Take}, el producto escalar (\texttt{.}) produciría un error de dimensiones.
+\end{itemize}
 
 
 
