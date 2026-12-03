@@ -1415,10 +1415,10 @@ para hallar $\hat{h}(\theta)$ en función de $\theta$:
 
 \end{tikzpicture}
     \caption*{Regiones de estabilidad absoluta (semiplano superior) para los métodos Adams-Bashforth-Moulton (ABM) de orden $k = 1, 2, 3, 4$ en los modos $PECE$, $P(EC)^2$, $PE$ y $PEC$ (Lambert, Fig.~4.1).}
-    \label{fig:estabilidad_abm}
+    \label{fig:abm}
 \end{figure}
 
-De la Figura~\ref{fig:estabilidad_abm} se extraen las siguientes conclusiones fundamentales:
+De la Figura \ref{fig:abm} se extraen las siguientes conclusiones fundamentales:
 \begin{itemize}
     \item \textbf{Ventaja de la evaluación final ($P(EC)^\mu E$ frente a $P(EC)^\mu$):} Aunque ambos modos tienen el mismo orden y el mismo PLTE, el polinomio $\pi_{P(EC)^\mu E}(r, \hat{h})$ tiene grado $k$, mientras que $\pi_{P(EC)^\mu}(r, \hat{h})$ tiene grado $2k$. Al tener que controlar el doble de raíces dentro del disco unidad, el modo $P(EC)^\mu$ presenta regiones de estabilidad notablemente más pequeñas. En particular, $PECE$ ofrece una región mayor que $P(EC)^2$ con el mismo coste de $2$ evaluaciones de $f$ por paso.
     \item \textbf{Comparación con el predictor solo ($PE$):} La curva $PE$ corresponde al método explícito de Adams-Bashforth sin corrección. Se observa que aplicar $PEC$ (sin evaluación final) puede incluso empeorar la estabilidad respecto a $PE$, mientras que $PECE$ amplía significativamente la región para $k \ge 2$.
@@ -1454,7 +1454,7 @@ Derivando $p(x)$ respecto de $x$ (usando $\frac{d}{dx} = \frac{1}{h}\frac{d}{ds}
 
 \subsection*{Definición y función generatriz del BDF implícito}
 
-\textbf{Definición:} Se llama \textbf{método BDF implícito de $k$ pasos} al esquema \eqref{eq:bdf_imp}, donde los coeficientes $\{\delta_i\}_{i=1}^{k}$ son los del desarrollo de Maclaurin de la función generatriz:
+\noindent \textbf{Definición.} Se llama \textbf{método BDF implícito de $k$ pasos} al esquema \eqref{eq:bdf_imp}, donde los coeficientes $\{\delta_i\}_{i=1}^{k}$ son los del desarrollo de Maclaurin de la función generatriz:
 \begin{align*}
     G(\xi) = \sum_{i=0}^{\infty} \delta_i \xi^i &= \sum_{i=0}^{\infty} \left. \frac{d}{ds} \binom{-s}{i} (-\xi)^i \right|_{s=0} \\
     &= \left. \frac{d}{ds} (1 - \xi)^{-s} \right|_{s=0} \\
@@ -1467,7 +1467,7 @@ Por tanto, $\delta_0 = 0$ y $\delta_i = \dfrac{1}{i}$ para todo $i \ge 1$, por l
 
 \subsection*{Definición y función generatriz del BDF explícito}
 
-\textbf{Definición:} Se llama \textbf{método BDF explícito de $k$ pasos} ($k > 1$) al esquema obtenido al evaluar la derivada del polinomio interpolador en $s = -1$ (en lugar de $s = 0$ como en el BDF implícito). Sus coeficientes $\{\gamma_i\}_{i=0}^{k}$ provienen del desarrollo de Maclaurin de la función generatriz:
+\noindent \textbf{Definición.} Se llama \textbf{método BDF explícito de $k$ pasos} ($k > 1$) al esquema obtenido al evaluar la derivada del polinomio interpolador en $s = -1$ (en lugar de $s = 0$ como en el BDF implícito). Sus coeficientes $\{\gamma_i\}_{i=0}^{k}$ provienen del desarrollo de Maclaurin de la función generatriz:
 \[
     G_{\text{exp}}(\xi) = \left. \frac{d}{ds}(1 - \xi)^{-s} \right|_{s=-1} = \left. -(1 - \xi)^{-s}\ln(1 - \xi) \right|_{s=-1} = -(1 - \xi)\ln(1 - \xi).
 \]
@@ -1520,7 +1520,7 @@ En los métodos BDF implícitos (para $k \le 6$), la región de estabilidad abso
 
 \subsection*{Ejercicio 1: Predictor AB1 y Corrector BDF2 en modo $PECE$}
 
-\textbf{Enunciado:} Determinar el orden y la región de estabilidad del esquema predictor-corrector con una corrección ($\mu = 1$) tomando como predictor Adams-Bashforth de 1 paso (Euler explícito, orden $p^* = 1$) y como corrector BDF de 2 pasos (orden $p = 2$).
+\noindent \textbf{Ejercicio.} Determinar el orden y la región de estabilidad del esquema predictor-corrector con una corrección ($\mu = 1$) tomando como predictor Adams-Bashforth de 1 paso (Euler explícito, orden $p^* = 1$) y como corrector BDF de 2 pasos (orden $p = 2$).
 
 \begin{enumerate}
     \item \textbf{Orden del método:}
@@ -1591,10 +1591,8 @@ En los métodos BDF implícitos (para $k \le 6$), la región de estabilidad abso
 \end{figure}
 \end{enumerate}
 
-\bigskip
 \subsection*{Ejercicio 2: Predictor AB2 y Corrector BDF2 en modo $PECE$}
-
-\textbf{Enunciado:} Determinar el orden y la región de estabilidad del esquema predictor-corrector ($\mu = 1$) tomando como predictor Adams-Bashforth de 2 pasos (orden $p^* = 2$) y como corrector BDF de 2 pasos (orden $p = 2$).
+\noindent \textbf{Ejercicio.} Determinar el orden y la región de estabilidad del esquema predictor-corrector ($\mu = 1$) tomando como predictor Adams-Bashforth de 2 pasos (orden $p^* = 2$) y como corrector BDF de 2 pasos (orden $p = 2$).
 
 \begin{enumerate}
     \item \textbf{Orden del método:}
