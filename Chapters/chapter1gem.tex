@@ -1099,10 +1099,9 @@ Restando y aplicando la hipótesis de localización, resulta:
     &\quad + \mathcal{O}(h^{p+2}), \qquad \nu = 0, 1, \dots, \mu-1.
     \tag{4.9} \label{4.9}
 \end{align}
-
 \subsection{Análisis según la relación entre $p^*$ y $p$: caso $p^* \ge p$}
 
-Sustituyendo \eqref{4.8} en \eqref{4.9} para $\nu = 0$, el primer término del lado derecho es de orden $\mathcal{O}(h^{p^*+2})$. Supongamos que $p^* \ge p$, se tiene $h^{p^*+2} = \mathcal{O}(h^{p+2})$, por lo que queda absorbido en el resto:
+Sustituyendo \eqref{4.8} en \eqref{4.9} para $\nu = 0$, el primer término del lado derecho es de orden $\mathcal{O}(h^{p^*+2})$. Como $p^* \ge p$, se tiene $h^{p^*+2} = \mathcal{O}(h^{p+2})$, por lo que queda absorbido en el resto:
 \[
     y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
 \]
@@ -1114,35 +1113,36 @@ Continuando inductivamente hasta $\nu = \mu - 1$, se concluye que:
 \[
     y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
 \]
-Por tanto, \textbf{si $p^* \ge p$, el error de truncamiento local principal (PLTE) del modo $P(EC)^\mu E^{1-t}$ coincide exactamente, para todo $\mu \ge 1$, con el del corrector por sí solo}. Por tanto, el orden tambi\'en.
-
+Por tanto, \textbf{si $p^* \ge p$, tanto el orden como el error de truncamiento local principal (PLTE) del modo $P(EC)^\mu E^{1-t}$ coinciden exactamente, para todo $\mu \ge 1$, con los del corrector por sí solo}. En particular, el caso $p^* = p$ es el más habitual en la práctica (por ejemplo, en los métodos ABM estándar) y el que permite aplicar la estimación de Milne del PLTE.
 \subsection{Caso $p^* = p - 1$}
 
-Sustituyendo \eqref{4.8} en \eqref{4.9} con $\nu = 0$, obtenemos ahora:
+Al sustituir $p^* = p - 1$ en \eqref{4.8}, el error del predictor es:
 \[
-    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} = \left[ \beta_k \overline{\frac{\partial f}{\partial y}} C_p^* y^{(p)}(x_n) + C_{p+1} y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[0]} = C_p^*\, h^p y^{(p)}(x_n) + \mathcal{O}(h^{p+1}).
 \]
-Así pues, si $\mu = 1$ (es decir, en modo $PECE^{1-t}$), el PLTE no coincide con el del corrector, aunque el orden del método PC sí es el mismo que el del corrector. Sin embargo, al sustituir sucesivamente en \eqref{4.9}, se obtiene que para $\mu \ge 2$:
+
+\paragraph{1.ª corrección ($\nu = 0$):} Sustituyendo en \eqref{4.9}, resulta:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} \left[ C_p^*\, h^p y^{(p)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, h^{p+1} y^{(p)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+\end{align*}
+Así pues, si $\mu = 1$ (es decir, en modo $PECE^{1-t}$), el orden del método PC coincide con el del corrector, pero su PLTE queda contaminado por el del predictor.
+
+\paragraph{2.ª corrección ($\nu = 1$):} Sustituyendo el resultado anterior en \eqref{4.9}, se obtiene:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left\{ \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\
+    &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \underbrace{\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+2}}_{\mathcal{O}(h^{p+2})} + \underbrace{h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1}\,\mathcal{O}(h^{p+2})}_{\mathcal{O}(h^{p+3})} \\
+    &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\end{align*}
+Sustituyendo sucesivamente en \eqref{4.9}, se concluye que para todo $\mu \ge 2$:
 \[
     y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}),
 \]
 por lo que el PLTE del método PC pasa a ser el del corrector por sí solo.
 
-\subsection{Caso $p^* = p - 1$}
-
-Sustituyendo \eqref{4.8} en \eqref{4.9} con $\nu = 0$, resulta:
-\begin{align*}
-    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} \left[ C_p^*\, h^p y^{(p)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
-    &= \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_p^*\, h^{p+1} y^{(p)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
-    &= \left[ \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}). \tag{4.10} \label{4.10}
-\end{align*}
-Por tanto, si $\mu = 1$, el orden del método PC es únicamente $p - 1$. Sustituyendo \eqref{4.10} en \eqref{4.9} con $\nu = 1$ se obtiene:
-$$\begin{aligned} y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \overline{\frac{\partial f}{\partial y}} \left\{ \left[ \beta_k \overline{\frac{\partial f}{\partial y}} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\ &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\ &= \underbrace{\beta_k \overline{\frac{\partial f}{\partial y}} \left[ \beta_k \overline{\frac{\partial f}{\partial y}} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+2}}_{\mathcal{O}(h^{p+2})} + \underbrace{h\beta_k \overline{\frac{\partial f}{\partial y}}\,\mathcal{O}(h^{p+2})}_{\mathcal{O}(h^{p+3})} \\ &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\ &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}). \end{aligned}$$
-de modo que para $\mu = 2$ el orden del método PC coincide con el del corrector, pero sus PLTE no son idénticos. Sustituciones sucesivas en \eqref{4.9} muestran que para $\mu \ge 3$:
-\[
-    y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}),
-\]
-y el PLTE vuelve a ser el del corrector por sí solo.
 \subsection{Caso $p^* = p - 2$}
 
 Al sustituir $p^* = p - 2$ en \eqref{4.8}, el error del predictor es:
@@ -1152,24 +1152,24 @@ Al sustituir $p^* = p - 2$ en \eqref{4.8}, el error del predictor es:
 
 \paragraph{1.ª corrección ($\nu = 0$):} Sustituyendo en \eqref{4.9}, resulta:
 \begin{align}
-    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} \left[ C_{p-1}^*\, h^{p-1} y^{(p-1)}(x_n) + \mathcal{O}(h^p) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
-    &= \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
-    &= \beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}).
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} \left[ C_{p-1}^*\, h^{p-1} y^{(p-1)}(x_n) + \mathcal{O}(h^p) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
+    &= \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
+    &= \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}).
     \tag{4.10}\label{4.10}
 \end{align}
 Por tanto, si $\mu = 1$, el orden del método PC es únicamente $p - 1$.
 
 \paragraph{2.ª corrección ($\nu = 1$):} Sustituyendo \eqref{4.10} en \eqref{4.9}, se obtiene:
 \begin{align*}
-    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1}  \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
-    &=  \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1}  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2} C_{p-1}^*\, h^{p+1} y^{(p-1)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
-    &= \left[  \beta_k^2  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1}  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2}C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^{p+1} y^{(p-1)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \left[ \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
 \end{align*}
 Para $\mu = 2$, el orden del método PC coincide con el del corrector, pero sus PLTE no son idénticos.
 
 \paragraph{3.ª corrección ($\nu = 2$):} Sustituyendo nuevamente en \eqref{4.9}:
 \begin{align*}
-    y(x_{n+k}) - \tilde{y}_{n+k}^{[3]} &= h\beta_k  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_3} \left\{ \left[  \beta_k^2  \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{h_2} C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[3]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_2} \left\{ \left[ \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\
     &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
     &= \mathcal{O}(h^{p+2}) + \mathcal{O}(h^{p+3}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
     &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
@@ -1195,9 +1195,8 @@ Al igual que en los métodos lineales multipaso, la estabilidad lineal de un par
 con paso fijo $h > 0$, definiendo el parámetro complejo $\hat{h} = h\lambda$ (también denotado $z = h\lambda$).
 
 \subsection{Cómo calcular la región de estabilidad}
-
+\textcolor{blue}{
 Sean $\rho^*(r), \sigma^*(r)$ los polinomios característicos primero y segundo del predictor, y $\rho(r), \sigma(r)$ los del corrector (normalizados con $\alpha_k^* = \alpha_k = 1$).
-
 \paragraph{Paso 1: Obtener el polinomio de estabilidad $\pi(r, \hat{h})$.}
 Al aplicar el modo $P(EC)^\mu E^{1-t}$ a $y' = \lambda y$ y eliminar las aproximaciones intermedias $y_{n+k}^{[\nu]}$, se obtiene una ecuación en diferencias lineal cuyo polinomio característico (llamado \textbf{polinomio de estabilidad}) depende del modo elegido. Definiendo:
 \[
@@ -1222,13 +1221,11 @@ se obtienen los siguientes polinomios de estabilidad:
         \pi_{PEC}(r, \hat{h}) = r^k\left[\rho(r) - \hat{h}\sigma(r)\right] + \hat{h}\left[\rho^*(r)\sigma(r) - \rho(r)\sigma^*(r)\right] = 0.
     \]
 \end{itemize}
-
 \paragraph{Paso 2: Definición de la región de estabilidad absoluta $\mathcal{R}_A$.}
 Un punto $\hat{h} \in \mathbb{C}$ pertenece a la región de estabilidad absoluta $\mathcal{R}_A$ si todas las raíces $r_s(\hat{h})$ del polinomio de estabilidad satisfacen la condición de estabilidad estricta:
 \[
     |r_s(\hat{h})| < 1 \quad \text{para toda raíz } r_s \text{ de } \pi(r, \hat{h}) = 0.
 \]
-
 \paragraph{Paso 3: Trazado de la frontera $\partial\mathcal{R}_A$ (Método del lugar de la frontera).}
 Para determinar $\partial\mathcal{R}_A$, se impone que al menos una raíz esté sobre la circunferencia unidad, es decir, $r = e^{i\theta}$ con $\theta \in [0, 2\pi)$, y se resuelve la ecuación:
 \[
@@ -1239,7 +1236,7 @@ para hallar $\hat{h}(\theta)$ en función de $\theta$:
     \item Como los coeficientes son reales, la región es \textbf{simétrica respecto al eje real}, por lo que basta con calcularla para $\theta \in [0, \pi]$ (semiplano superior $\operatorname{Im}(\hat{h}) \ge 0$).
     \item A diferencia de un método multipaso puro (donde $\hat{h} = \rho(e^{i\theta})/\sigma(e^{i\theta})$ se despeja directamente), en un método PC la ecuación $\pi(e^{i\theta}, \hat{h}) = 0$ es un polinomio en $\hat{h}$ de grado mayor que $1$, por lo que se resuelve numéricamente (o mediante la fórmula cuadrática en el caso $PECE$) para cada $\theta$.
     \item Finalmente, para decidir qué lado de la curva corresponde a $\mathcal{R}_A$, se evalúan las raíces en un punto de prueba (o se recuerda que ningún método PC convergente puede contener el eje real positivo en un entorno del origen).
-\end{enumerate}
+\end{enumerate}}
 
 \subsection{Regiones de estabilidad para métodos ABM (Figura 4.1)}
 
