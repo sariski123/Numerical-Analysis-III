@@ -952,27 +952,23 @@ que consiste en:
 \subsection{Desarrollo paso a paso del algoritmo}
 
 En la notación siguiente, el superíndice entre corchetes $[s]$ indica el número de correcciones aplicadas. Los valores de pasos anteriores $y_{n+j}^{[\mu]}$ y $f_{n+j}^{[\mu]}$ ($j = 0, \dots, k-1$) llevan el superíndice $[\mu]$ porque provienen de haber aplicado $\mu$ correcciones en los pasos previos (suponiendo el modo $P(EC)^\mu E$, es decir, $t=1$).
-
 \begin{itemize}
     \item \textbf{Paso $P$ (Predicción):}
     \[
         y_{n+k}^{[0]} + \sum_{j=0}^{k-1} \alpha_j^* y_{n+j}^{[\mu]} = h \sum_{j=0}^{k-1} \beta_j^* f_{n+j}^{[\mu]}
     \]
     De aquí se despeja directamente $y_{n+k}^{[0]}$, ya que todos los valores con $j \le k-1$ son conocidos.
-
     \item \textbf{Primera iteración ($\nu = 0$):}
     \begin{align*}
         E:\quad & f_{n+k}^{[0]} = f\left(x_{n+k}, y_{n+k}^{[0]}\right) \\
         C:\quad & y_{n+k}^{[1]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} = h \left( \beta_k f_{n+k}^{[0]} + \sum_{j=0}^{k-1} \beta_j f_{n+j}^{[\mu]} \right)
     \end{align*}
-
     \item \textbf{Segunda iteración ($\nu = 1$):}
     \begin{align*}
         E:\quad & f_{n+k}^{[1]} = f\left(x_{n+k}, y_{n+k}^{[1]}\right) \\
         C:\quad & y_{n+k}^{[2]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} = h \left( \beta_k f_{n+k}^{[1]} + \sum_{j=0}^{k-1} \beta_j f_{n+j}^{[\mu]} \right)
     \end{align*}
 \end{itemize}
-
 \noindent Continuando iterativamente, el bucle general de evaluación y corrección se expresa de forma compacta como
 \[
 \left.
@@ -1188,7 +1184,7 @@ El orden y el PLTE de un método PC dependen de la diferencia entre $p^*$ y $p$,
     \item[(iii)] Si $p^* < p$ y $\mu \le p - p^* - 1$, el orden del método PC es $p^* + \mu$ ($< p$).
 \end{enumerate}
 
-\noindent \textbf{Nota:} Los modos $P(EC)^\mu E$ y $P(EC)^\mu$ tienen siempre el mismo orden y el mismo PLTE.
+\noindent \textit{Nota.} Los modos $P(EC)^\mu E$ y $P(EC)^\mu$ tienen siempre el mismo orden y el mismo PLTE.
 
 
 \section{Regi\'on de estabilidad}
