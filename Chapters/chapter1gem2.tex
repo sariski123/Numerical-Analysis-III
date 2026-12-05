@@ -1,0 +1,1460 @@
+
+\section{M\'etodos Multipaso Predictor-Corrector}\footnote{Otros apuntes, Studium}
+Este tipo de métodos se deducen inmediatamente de la identidad
+\begin{equation*}
+    y(x_{n+1}) - y(x_n) = \int_{x_n}^{x_{n+1}} f(\xi, y(\xi))\,d\xi,
+\end{equation*}
+donde el valor $f(x, y(x))$ es desconocido y, por tanto, deberá ser aproximado mediante interpolación polinómica en diferencias regresivas. De esta forma,
+\begin{equation*}
+    y(x_{n+1}) - y(x_n) = \int_{x_n}^{x_{n+1}} f(\xi, y(\xi))\,d\xi \approx \int_{x_n}^{x_{n+1}} P(x)\,dx,
+\end{equation*}
+donde $P(x)$ es el polinomio interpolador de $f(x, y(x))$ en los puntos $\{x_{n-q}, \dots, x_n\}$. Así se obtiene
+\begin{equation*}
+    y(x_{n+1}) - y(x_n) \approx \int_{x_n}^{x_{n+1}} P(x)\,dx = h \sum_{i=0}^{q} \gamma_i \nabla^i f_n,
+    \tag{3.2.3}
+\end{equation*}
+donde las constantes $\gamma_i$ salen de calcular, con el cambio de variable $s = \frac{x - x_n}{h}$,
+\begin{equation*}
+    \gamma_i = (-1)^i \frac{1}{h} \int_{x_n}^{x_{n+1}} \binom{-s}{i}\,dx = (-1)^i \int_{0}^{1} \binom{-s}{i}\,ds.
+\end{equation*}
+De esta manera, dados $y_{n-q}, \dots, y_n$, se puede calcular $y_{n+1}$ y después sucesivamente $y_{n+2}, y_{n+3}, \dots$
+
+Para facilitar el cálculo de los coeficientes $\gamma_i$, se utiliza la función generatriz $G(t) = -\frac{t}{(1-t)\log(1-t)}$, pues para $|t| < 1$:
+\begin{align*}
+    G(t) &= \sum_{n=0}^{\infty} \gamma_n t^n = \sum_{n=0}^{\infty} (-t)^n \int_{0}^{1} \binom{-s}{n}\,ds \nonumber \\
+         &= \int_{0}^{1} \sum_{n=0}^{\infty} (-t)^n \binom{-s}{n}\,ds = \int_{0}^{1} (1-t)^{-s}\,ds = \frac{-t}{(1-t)\log(1-t)}.
+\end{align*}
+
+Desarrollando $G(t)$ en serie de potencias alrededor de $t = 0$, se hallan de forma recursiva los coeficientes $\gamma_i$, recogidos en la Tabla~\ref{tab:gamma_ab}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Coeficientes $\gamma_i$ de los métodos de Adams-Bashforth en diferencias regresivas.}
+    \label{tab:gamma_ab}
+    \renewcommand{\arraystretch}{1.45}
+    \small
+    \begin{tabular}{cccccccc}
+        \toprule
+        $i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+        \midrule
+        $\gamma_i$ & $1$ & $\dfrac{1}{2}$ & $\dfrac{5}{12}$ & $\dfrac{3}{8}$ & $\dfrac{251}{720}$ & $\dfrac{95}{288}$ & $\dfrac{19087}{60480}$ \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.35cm}
+
+    \begin{tabular}{ccccccc}
+        \toprule
+        $i$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ \\
+        \midrule
+        $\gamma_i$ & $\dfrac{5257}{17280}$ & $\dfrac{1070017}{3628800}$ & $\dfrac{25713}{89600}$ & $\dfrac{26842253}{95800320}$ & $\dfrac{4777223}{17418240}$ & $\dfrac{703604254357}{2615348736000}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Desarrollando $\nabla^i f_n$ en la fórmula (3.2.3), el método se expresa en función de las evaluaciones pasadas $f_{n-i}$ como
+\begin{equation*}
+    y_{n+1} - y_n = h \sum_{i=0}^{q} \gamma_{q,i} f_{n-i},
+    \tag{3.2.6}
+\end{equation*}
+donde los coeficientes $\gamma_{q,i}$ dependen tanto de $q$ como de $i$ (Tabla~\ref{tab:gamma_qi_ab}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Coeficientes $\gamma_{q,i}$ de Adams-Bashforth en forma explícita ($q = 0, \dots, 5$).}
+    \label{tab:gamma_qi_ab}
+    \renewcommand{\arraystretch}{1.4}
+    \small
+    \begin{tabular}{ccccccc}
+        \toprule
+        $q \backslash i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+        \midrule
+        $\gamma_{0,i}$ & $1$ & $0$ & $0$ & $0$ & $0$ & $0$ \\[0.2em]
+        $\gamma_{1,i}$ & $\dfrac{3}{2}$ & $-\dfrac{1}{2}$ & $0$ & $0$ & $0$ & $0$ \\[0.4em]
+        $\gamma_{2,i}$ & $\dfrac{23}{12}$ & $-\dfrac{16}{12}$ & $\dfrac{5}{12}$ & $0$ & $0$ & $0$ \\[0.4em]
+        $\gamma_{3,i}$ & $\dfrac{55}{24}$ & $-\dfrac{59}{24}$ & $\dfrac{37}{24}$ & $-\dfrac{9}{24}$ & $0$ & $0$ \\[0.4em]
+        $\gamma_{4,i}$ & $\dfrac{1901}{720}$ & $-\dfrac{2774}{720}$ & $\dfrac{2616}{720}$ & $-\dfrac{1274}{720}$ & $\dfrac{251}{720}$ & $0$ \\[0.4em]
+        $\gamma_{5,i}$ & $\dfrac{4277}{1440}$ & $-\dfrac{7923}{1440}$ & $\dfrac{9982}{1440}$ & $-\dfrac{7298}{1440}$ & $\dfrac{2877}{1440}$ & $-\dfrac{475}{1440}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Inicialización:} En cada iteración de un método multipaso de $k$ pasos, para calcular $y_{n+1}$ es necesario disponer de los valores $y_n, \dots, y_{n-k}$, pero en la primera iteración solo conocemos $y_0$. Por tanto, habrá que calcular previamente $y_1, \dots, y_k$. Uno de los procedimientos más habituales consiste en emplear un método de Runge-Kutta del mismo orden que el número de pasos del método multipaso.
+
+\section{Métodos Adams-Moulton}
+
+Este tipo de métodos se deducen de forma análoga a los de Adams-Bashforth utilizando el polinomio interpolador $P(x)$ de $f(x, y(x))$ en los puntos $\{x_{n-q}, \dots, x_n\}$, pero integrando en el intervalo $[x_{n-1}, x_n]$:
+\begin{equation*}
+    y(x_n) - y(x_{n-1}) = \int_{x_{n-1}}^{x_n} f(\xi, y(\xi))\,d\xi.
+\end{equation*}
+Por tanto, ahora se tiene
+\begin{equation*}
+    y_n - y_{n-1} = \int_{x_{n-1}}^{x_n} P(x)\,dx = h \sum_{i=0}^{q} \gamma_i^* \nabla^i f_n,
+    \tag{3.3.2}
+\end{equation*}
+donde los coeficientes $\gamma_i^*$ vienen dados por
+\begin{equation*}
+    \gamma_i^* = (-1)^i \frac{1}{h} \int_{x_{n-1}}^{x_n} \binom{-s}{i}\,dx = (-1)^i \int_{-1}^{0} \binom{-s}{i}\,ds.
+\end{equation*}
+
+Al igual que en los métodos de Adams-Bashforth, se determina su función generatriz cuyo desarrollo de Taylor en el origen proporciona los coeficientes $\gamma_i^*$:
+\begin{align*}
+    G^*(t) &= \sum_{n=0}^{\infty} \gamma_n^* t^n = \sum_{n=0}^{\infty} (-t)^n \int_{-1}^{0} \binom{-s}{n}\,ds \nonumber \\
+           &= \int_{-1}^{0} \sum_{n=0}^{\infty} (-t)^n \binom{-s}{n}\,ds = \int_{-1}^{0} (1-t)^{-s}\,ds = \frac{-t}{\log(1-t)}.
+\end{align*}
+De forma recursiva se obtienen los valores recogidos en la Tabla~\ref{tab:gamma_am}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Coeficientes $\gamma_i^*$ de los métodos de Adams-Moulton en diferencias regresivas.}
+    \label{tab:gamma_am}
+    \renewcommand{\arraystretch}{1.45}
+    \small
+    \begin{tabular}{cccccccc}
+        \toprule
+        $i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+        \midrule
+        $\gamma_i^*$ & $1$ & $-\dfrac{1}{2}$ & $-\dfrac{1}{12}$ & $-\dfrac{1}{24}$ & $-\dfrac{19}{720}$ & $-\dfrac{3}{160}$ & $-\dfrac{863}{60480}$ \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.35cm}
+
+    \begin{tabular}{ccccccc}
+        \toprule
+        $i$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ \\
+        \midrule
+        $\gamma_i^*$ & $-\dfrac{275}{24192}$ & $-\dfrac{33953}{3628800}$ & $-\dfrac{8183}{1036800}$ & $-\dfrac{3250433}{479001600}$ & $-\dfrac{4671}{788480}$ & $-\dfrac{13695779093}{2615348736000}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\section{Esquemas Predictor-Corrector}
+\subsection{Planteamiento del Predictor-Corrector}
+Hasta aquí ambos métodos son muy parecidos; sin embargo, existe una gran diferencia entre Adams-Bashforth y Adams-Moulton: en la ecuación (3.3.2) no es inmediato despejar $y_n$, ya que aparece dentro de $f_n = f(x_n, y_n)$, con lo que el método resulta \textbf{implícito}.
+
+Un mecanismo habitual para evitar la resolución de ecuaciones no lineales en cada paso consiste en combinar ambos métodos formando un esquema \textbf{Predictor-Corrector}, utilizando Adams-Bashforth como \emph{predictor} y Adams-Moulton como \emph{corrector}. 
+
+Para resolver el problema de valor inicial $y' = f(x, y)$ mediante un método lineal multipaso de $k$ pasos, se combina un método \textbf{explícito} (predictor) con un método \textbf{implícito} (corrector). 
+
+Asumimos la normalización estándar $\alpha_k^* = 1$ y $\alpha_k = 1$.
+
+\begin{itemize}
+    \item \textbf{Predictor (explícito, $\beta_k^* = 0$):}
+    \[
+        \sum_{j=0}^{k} \alpha_j^* y_{n+j} = h \sum_{j=0}^{k-1} \beta_j^* f_{n+j}
+    \]
+    con Error de Truncamiento Local (ETL):
+    \[
+        \mathscr{L}^* = h^{p^*+1} C_{p^*+1}^* y^{(p^*+1)}(x_n) + \mathcal{O}(h^{p^*+2})
+    \]
+    \textit{Nota:} El sumatorio del miembro derecho llega únicamente hasta $k-1$ precisamente porque el método predictor es explícito y no involucra la evaluación desconocida $f_{n+k}$.
+
+    \item \textbf{Corrector (implícito, $\beta_k \neq 0$):}
+    \[
+        \sum_{j=0}^{k} \alpha_j y_{n+j} = h \sum_{j=0}^{k} \beta_j f_{n+j}
+    \]
+    con Error de Truncamiento Local (ETL):
+    \[
+        \mathscr{L} = h^{p+1} C_{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2})
+    \]
+    \textit{Nota:} Al ser implícito, el término $f_{n+k} = f(x_{n+k}, y_{n+k})$ aparece en el lado derecho, lo que exigiría resolver una ecuación (en general no lineal) en cada paso. En lugar de resolverla exactamente, se aproxima mediante iteración de punto fijo partiendo del valor predicho.
+\end{itemize}
+
+\subsection{El modo $P(EC)^\mu E^t$}
+
+En lugar de iterar el corrector hasta la convergencia, en la práctica se fija un número finito $\mu \ge 1$ de correcciones. Esta estrategia se denota mediante el modo:
+\[
+    P(EC)^\mu E^t, \qquad \text{donde } t = 0 \text{ ó } 1
+\]
+que consiste en:
+\begin{enumerate}
+    \item \textbf{Predecir ($P$):} calcular una primera aproximación $y_{n+k}^{[0]}$ usando el predictor explícito.
+    \item \textbf{Evaluar y Corregir ($(EC)^\mu$):} repetir $\mu$ veces el par de operaciones: evaluar la función $f$ con la aproximación actual ($E$) y aplicar la fórmula del corrector para mejorarla ($C$).
+    \item \textbf{Evaluación final opcional ($E^t$):} si $t = 1$, se realiza una evaluación adicional de $f$ con el valor final $y_{n+k}^{[\mu]}$ para actualizar la derivada antes de avanzar al siguiente paso; si $t = 0$, se omite esta evaluación final.
+\end{enumerate}
+
+\subsection{Desarrollo paso a paso del algoritmo}
+
+En la notación siguiente, el superíndice entre corchetes $[s]$ indica el número de correcciones aplicadas. Los valores de pasos anteriores $y_{n+j}^{[\mu]}$ y $f_{n+j}^{[\mu]}$ ($j = 0, \dots, k-1$) llevan el superíndice $[\mu]$ porque provienen de haber aplicado $\mu$ correcciones en los pasos previos (suponiendo el modo $P(EC)^\mu E$, es decir, $t=1$).
+\begin{itemize}
+    \item \textbf{Paso $P$ (Predicción):}
+    \[
+        y_{n+k}^{[0]} + \sum_{j=0}^{k-1} \alpha_j^* y_{n+j}^{[\mu]} = h \sum_{j=0}^{k-1} \beta_j^* f_{n+j}^{[\mu]}
+    \]
+    De aquí se despeja directamente $y_{n+k}^{[0]}$, ya que todos los valores con $j \le k-1$ son conocidos.
+    \item \textbf{Primera iteración ($\nu = 0$):}
+    \begin{align*}
+        E:\quad & f_{n+k}^{[0]} = f\left(x_{n+k}, y_{n+k}^{[0]}\right) \\
+        C:\quad & y_{n+k}^{[1]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} = h \left( \beta_k f_{n+k}^{[0]} + \sum_{j=0}^{k-1} \beta_j f_{n+j}^{[\mu]} \right)
+    \end{align*}
+    \item \textbf{Segunda iteración ($\nu = 1$):}
+    \begin{align*}
+        E:\quad & f_{n+k}^{[1]} = f\left(x_{n+k}, y_{n+k}^{[1]}\right) \\
+        C:\quad & y_{n+k}^{[2]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} = h \left( \beta_k f_{n+k}^{[1]} + \sum_{j=0}^{k-1} \beta_j f_{n+j}^{[\mu]} \right)
+    \end{align*}
+\end{itemize}
+\noindent Continuando iterativamente, el bucle general de evaluación y corrección se expresa de forma compacta como
+\[
+\left.
+\begin{aligned}
+    E:\quad & f_{n+k}^{[\nu]} = f\left(x_{n+k}, y_{n+k}^{[\nu]}\right) \\
+    C:\quad & y_{n+k}^{[\nu+1]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} = h \left( \beta_k f_{n+k}^{[\nu]} + \sum_{j=0}^{k-1} \beta_j f_{n+j}^{[\mu]} \right)
+\end{aligned}
+\right\} \quad \nu = 0, 1, \dots, \mu - 1.
+\]
+
+\begin{itemize}
+    \item \textbf{Evaluación final opcional ($t = 1$):}
+    \[
+        E:\quad f_{n+k}^{[\mu]} = f\left(x_{n+k}, y_{n+k}^{[\mu]}\right)
+    \]
+\end{itemize}
+
+\subsection{Observaciones sobre los modos $t = 0$ y $t = 1$}
+
+\begin{itemize}
+    \item Si $t = 1$ (modo $P(EC)^\mu E$, por ejemplo $PECE$ cuando $\mu = 1$), se realiza la evaluación final $f_{n+k}^{[\mu]}$ y este valor es el que se almacena para los pasos siguientes.
+    \item Si $t = 0$ (modo $P(EC)^\mu$, por ejemplo $PEC$ cuando $\mu = 1$), se ahorra una evaluación de la función $f$ por paso, por lo que en los pasos posteriores se reutiliza el último valor evaluado disponible, $f_{n+j}^{[\mu-1]}$, en lugar de $f_{n+j}^{[\mu]}$.
+\end{itemize}
+\textbf{Ejercicio.} Escribir el algoritmo $P(EC)^2E$ tomando como predictor el método de Adams-Bashforth de 2 pasos (AB2) y como corrector el método de Adams-Moulton de 2 pasos (AM2).
+\begin{sol}
+
+\begin{enumerate}
+\item Fórmulas de los métodos (en diferencias regresivas y forma desarrollada)
+
+\begin{itemize}
+    \item \textbf{Predictor. Adams-Bashforth de 2 pasos (AB2):}
+    \[
+        y_{n+1} = y_n + h \left( f_n + \frac{1}{2}\nabla f_n \right)
+    \]
+    Desarrollando la diferencia regresiva $\nabla f_n = f_n - f_{n-1}$, se obtiene la forma estándar:
+    \[
+        y_{n+1} = y_n + h \left( \frac{3}{2} f_n - \frac{1}{2} f_{n-1} \right) = y_n + \frac{h}{2}\left(3f_n - f_{n-1}\right).
+    \]
+    \textit{Nota práctica:} A la hora de programar conviene utilizar siempre la formulación en diferencias regresivas ($\nabla$), ya que permite variar el orden del método fácilmente añadiendo o quitando términos sin recalcular todos los coeficientes.
+
+    \item \textbf{Corrector. Adams-Moulton de 2 pasos (AM2):}
+    \[
+        y_{n+1} = y_n + h \left( \underbrace{f_{n+1} - \frac{1}{2}\nabla f_{n+1}}_{1^{er}\text{ paso}} - \frac{1}{12}\nabla^2 f_{n+1} \right)
+    \]
+    Desarrollando $\nabla f_{n+1} = f_{n+1} - f_n$ y $\nabla^2 f_{n+1} = f_{n+1} - 2f_n + f_{n-1}$, resulta la forma estándar:
+    \[
+        y_{n+1} = y_n + h \left( \frac{5}{12} f_{n+1} + \frac{2}{3} f_n - \frac{1}{12} f_{n-1} \right) = y_n + \frac{h}{12}\left(5f_{n+1} + 8f_n - f_{n-1}\right).
+    \]
+\end{itemize}
+
+\item Orden y Error de Truncamiento Local (ETL)
+
+Aunque ambos métodos utilizan el mismo número de pasos ($k = 2$), tienen distinto orden de convergencia:
+\begin{align*}
+    \text{AB2:} \quad \mathscr{L}^*[y(x_n); h] & = C_3^*\, h^3 y^{(2)}(x_n) + \mathcal{O}(h^4), \quad \text{(orden = 2).} \\
+    \text{AM2:} \quad \mathscr{L}[y(x_n); h] & = C_4\, h^4 y^{(3)}(x_n) + \mathcal{O}(h^5), \quad \text{(orden = 3).}
+\end{align*}
+\textit{Observación sobre las diferencias regresivas y Taylor:}
+Para la primera diferencia regresiva se tiene:
+\[
+    \nabla f_n = f_n - f_{n-1} = f(x_n) - f(x_n - h) \stackrel{\text{Taylor}}{\approx} h f'(x_n) = h y''(x_n).
+\]
+En general, para la diferencia regresiva de orden $k$:
+\[
+    \nabla^k f_n \approx h^k f^{(k)}(x_n) = h^k y^{(k+1)}(x_n),
+\]
+donde la igualdad $f^{(k)}(x_n) = y^{(k+1)}(x_n)$ se debe a que $y'(x) = f(x, y(x))$.
+
+\item Desarrollo del algoritmo $P(EC)^2E$
+
+En el modo $P(EC)^2E$ se realizan $\mu = 2$ correcciones y una evaluación final ($E$). Por ello, los valores aceptados de pasos anteriores ($y_n$, $f_n$, $f_{n-1}$) llevan el superíndice $[2]$, indicando que provienen de haber corregido dos veces y re-evaluado en dichos nodos.
+
+\begin{align*}
+    \mathbf{P:} \quad & y_{n+1}^{[0]} = y_n^{[2]} + \frac{h}{2} \left( 3 f_n^{[2]} - f_{n-1}^{[2]} \right) \\[0.6em]
+    \mathbf{E:} \quad & f_{n+1}^{[0]} = f\!\left(x_{n+1},\, y_{n+1}^{[0]}\right) \\[0.6em]
+    \mathbf{C:} \quad & y_{n+1}^{[1]} = y_n^{[2]} + h \left\{ f_{n+1}^{[0]} - \frac{1}{2}\nabla f_{n+1}^{[0]} - \frac{1}{12}\nabla^2 f_{n+1}^{[0]} \right\} \\
+                      & \phantom{y_{n+1}^{[1]}} = y_n^{[2]} + h \left\{ \frac{5}{12} f_{n+1}^{[0]} + \frac{2}{3} f_n^{[2]} - \frac{1}{12} f_{n-1}^{[2]} \right\} \\[0.6em]
+    \mathbf{E:} \quad & f_{n+1}^{[1]} = f\!\left(x_{n+1},\, y_{n+1}^{[1]}\right) \\[0.6em]
+    \mathbf{C:} \quad & y_{n+1}^{[2]} = y_n^{[2]} + h \left\{ \frac{5}{12} f_{n+1}^{[1]} + \frac{2}{3} f_n^{[2]} - \frac{1}{12} f_{n-1}^{[2]} \right\} \\[0.6em]
+    \mathbf{E:} \quad & f_{n+1}^{[2]} = f\!\left(x_{n+1},\, y_{n+1}^{[2]}\right)
+\end{align*}
+\end{enumerate}
+\end{sol}
+
+\section{Error de truncamiento local de los métodos predictor-corrector}
+
+Si el par predictor-corrector se aplica en el modo de \textit{corregir hasta la convergencia}, el error de truncamiento local (ETL) es claramente el del corrector por sí solo. Sin embargo, si se aplica en modo $P(EC)^\mu E^{1-t}$, con $t \in \{0, 1\}$, el ETL del corrector se verá contaminado por el del predictor.
+
+Sean $\mathscr{L}^*$ y $\mathscr{L}$ los operadores lineales en diferencias asociados al predictor y al corrector, con órdenes $p^*$ y $p$, y constantes de error $C_{p^*+1}^*$ y $C_{p+1}$, respectivamente. Bajo la \textbf{hipótesis de localización}:
+\[
+    y_{n+j}^{[\nu]} = y(x_{n+j}), \qquad j = 0, 1, \dots, k-1,
+\]
+denotamos por $\tilde{y}_{n+k}^{[\nu]}$ las aproximaciones a $y(x_{n+k})$ generadas bajo dicha hipótesis. Suponiendo que $y(x) \in C^{\hat{p}+1}$, donde $\hat{p} = \max(p^*, p)$, se cumple que:
+\begin{equation}
+\left.
+\begin{aligned}
+    \mathscr{L}^*[y(x); h] &= C_{p^*+1}^*\, h^{p^*+1} y^{(p^*+1)}(x) + \mathcal{O}(h^{p^*+2}), \\
+    \mathscr{L}[y(x); h] &= C_{p+1}\, h^{p+1} y^{(p+1)}(x) + \mathcal{O}(h^{p+2}).
+\end{aligned}
+\right\}
+\tag{4.6} \label{4.6}
+\end{equation}
+
+\subsection{Error en el paso predictor}
+
+Para el predictor (normalizado con $\alpha_k^* = 1$), la solución exacta y la aproximación numérica satisfacen respectivamente:
+\begin{align*}
+    \sum_{j=0}^{k} \alpha_j^* y(x_{n+j}) &= h \sum_{j=0}^{k-1} \beta_j^* f\!\left(x_{n+j}, y(x_{n+j})\right) + \mathscr{L}^*[y(x_n); h], \\
+    \tilde{y}_{n+k}^{[0]} + \sum_{j=0}^{k-1} \alpha_j^* y_{n+j}^{[\mu]} &= h \sum_{j=0}^{k-1} \beta_j^* f\!\left(x_{n+j}, y_{n+j}^{[\mu-t]}\right). \tag{4.7}  \label{4.7}
+\end{align*}
+Restando ambas ecuaciones y aplicando la hipótesis de localización junto con \eqref{4.6}, se obtiene:
+\begin{equation}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[0]} = C_{p^*+1}^*\, h^{p^*+1} y^{(p^*+1)}(x_n) + \mathcal{O}(h^{p^*+2}).
+    \tag{4.8} \label{4.8}
+\end{equation}
+
+\subsection{Error en los pasos correctores}
+
+Para el corrector en modo $P(EC)^\mu E^{1-t}$ (normalizado con $\alpha_k = 1$), las ecuaciones correspondientes a \eqref{4.7} son:
+\begin{align*}
+    \sum_{j=0}^{k} \alpha_j y(x_{n+j}) &= h \sum_{j=0}^{k} \beta_j f\!\left(x_{n+j}, y(x_{n+j})\right) + \mathscr{L}[y(x_n); h], \\
+    \tilde{y}_{n+k}^{[\nu+1]} + \sum_{j=0}^{k-1} \alpha_j y_{n+j}^{[\mu]} &= h\beta_k f\!\left(x_{n+k}, \tilde{y}_{n+k}^{[\nu]}\right) + h \sum_{j=0}^{k-1} \beta_j f\!\left(x_{n+j}, y_{n+j}^{[\mu-t]}\right), \quad \nu = 0, 1, \dots, \mu-1.
+\end{align*}
+Restando y aplicando la hipótesis de localización, resulta:
+\begin{align}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\nu+1]} &= h\beta_k \left[ f\!\left(x_{n+k}, y(x_{n+k})\right) - f\!\left(x_{n+k}, \tilde{y}_{n+k}^{[\nu]}\right) \right] + \mathscr{L}[y(x_n); h] \nonumber \\
+    &= h\beta_k \overline{\frac{\partial f}{\partial y}}(x_{n+k}, \eta_\nu) \left[ y(x_{n+k}) - \tilde{y}_{n+k}^{[\nu]} \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) \nonumber \\
+    &\quad + \mathcal{O}(h^{p+2}), \qquad \nu = 0, 1, \dots, \mu-1.
+    \tag{4.9} \label{4.9}
+\end{align}
+\subsection{Análisis según la relación entre $p^*$ y $p$: caso $p^* \ge p$}
+
+Sustituyendo \eqref{4.8} en \eqref{4.9} para $\nu = 0$, el primer término del lado derecho es de orden $\mathcal{O}(h^{p^*+2})$. Como $p^* \ge p$, se tiene $h^{p^*+2} = \mathcal{O}(h^{p+2})$, por lo que queda absorbido en el resto:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\]
+Sustituyendo esta expresión de nuevo en \eqref{4.9} con $\nu = 1$:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\]
+Continuando inductivamente hasta $\nu = \mu - 1$, se concluye que:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\]
+Por tanto, \textbf{si $p^* \ge p$, tanto el orden como el error de truncamiento local principal (PLTE) del modo $P(EC)^\mu E^{1-t}$ coinciden exactamente, para todo $\mu \ge 1$, con los del corrector por sí solo}. En particular, el caso $p^* = p$ es el más habitual en la práctica (por ejemplo, en los métodos ABM estándar) y el que permite aplicar la estimación de Milne del PLTE.
+\subsection{Caso $p^* = p - 1$}
+
+Al sustituir $p^* = p - 1$ en \eqref{4.8}, el error del predictor es:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[0]} = C_p^*\, h^p y^{(p)}(x_n) + \mathcal{O}(h^{p+1}).
+\]
+
+\paragraph{1.ª corrección ($\nu = 0$):} Sustituyendo en \eqref{4.9}, resulta:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} \left[ C_p^*\, h^p y^{(p)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, h^{p+1} y^{(p)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+\end{align*}
+Así pues, si $\mu = 1$ (es decir, en modo $PECE^{1-t}$), el orden del método PC coincide con el del corrector, pero su PLTE queda contaminado por el del predictor.
+
+\paragraph{2.ª corrección ($\nu = 1$):} Sustituyendo el resultado anterior en \eqref{4.9}, se obtiene:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left\{ \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\
+    &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \underbrace{\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_p^*\, y^{(p)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+2}}_{\mathcal{O}(h^{p+2})} + \underbrace{h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1}\,\mathcal{O}(h^{p+2})}_{\mathcal{O}(h^{p+3})} \\
+    &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\end{align*}
+Sustituyendo sucesivamente en \eqref{4.9}, se concluye que para todo $\mu \ge 2$:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[\mu]} = C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}),
+\]
+por lo que el PLTE del método PC pasa a ser el del corrector por sí solo.
+
+\subsection{Caso $p^* = p - 2$}
+
+Al sustituir $p^* = p - 2$ en \eqref{4.8}, el error del predictor es:
+\[
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[0]} = C_{p-1}^*\, h^{p-1} y^{(p-1)}(x_n) + \mathcal{O}(h^p).
+\]
+
+\paragraph{1.ª corrección ($\nu = 0$):} Sustituyendo en \eqref{4.9}, resulta:
+\begin{align}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[1]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} \left[ C_{p-1}^*\, h^{p-1} y^{(p-1)}(x_n) + \mathcal{O}(h^p) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
+    &= \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \nonumber \\
+    &= \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}).
+    \tag{4.10}\label{4.10}
+\end{align}
+Por tanto, si $\mu = 1$, el orden del método PC es únicamente $p - 1$.
+
+\paragraph{2.ª corrección ($\nu = 1$):} Sustituyendo \eqref{4.10} en \eqref{4.9}, se obtiene:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[2]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left[ \beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^p y^{(p-1)}(x_n) + \mathcal{O}(h^{p+1}) \right] + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, h^{p+1} y^{(p-1)}(x_n) + \mathcal{O}(h^{p+2}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \left[ \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}).
+\end{align*}
+Para $\mu = 2$, el orden del método PC coincide con el del corrector, pero sus PLTE no son idénticos.
+
+\paragraph{3.ª corrección ($\nu = 2$):} Sustituyendo nuevamente en \eqref{4.9}:
+\begin{align*}
+    y(x_{n+k}) - \tilde{y}_{n+k}^{[3]} &= h\beta_k \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_2} \left\{ \left[ \beta_k^2 \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_1} \left.\overline{\frac{\partial f}{\partial y}}\right|_{\eta_0} C_{p-1}^*\, y^{(p-1)}(x_n) + C_{p+1}\, y^{(p+1)}(x_n) \right] h^{p+1} + \mathcal{O}(h^{p+2}) \right\} \\
+    &\quad + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= \mathcal{O}(h^{p+2}) + \mathcal{O}(h^{p+3}) + C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}) \\
+    &= C_{p+1}\, h^{p+1} y^{(p+1)}(x_n) + \mathcal{O}(h^{p+2}).
+\end{align*}
+Así, para $\mu \ge 3$, el PLTE pasa a ser el del corrector por sí solo.
+\subsection{Resumen general}
+
+El orden y el PLTE de un método PC dependen de la diferencia entre $p^*$ y $p$, así como del número de correcciones $\mu$:
+\begin{enumerate}
+    \item[(i)] Si $p^* \ge p$ (o si $p^* < p$ y $\mu > p - p^*$), el método PC y el corrector tienen el \textbf{mismo orden y el mismo PLTE}.
+    \item[(ii)] Si $p^* < p$ y $\mu = p - p^*$, el método PC y el corrector tienen el \textbf{mismo orden, pero distinto PLTE}.
+    \item[(iii)] Si $p^* < p$ y $\mu \le p - p^* - 1$, el orden del método PC es $p^* + \mu$ ($< p$).
+\end{enumerate}
+
+\noindent \textit{Nota.} Los modos $P(EC)^\mu E$ y $P(EC)^\mu$ tienen siempre el mismo orden y el mismo PLTE.
+
+
+\section{Regi\'on de estabilidad}
+Al igual que en los métodos lineales multipaso, la estabilidad lineal de un par predictor-corrector (PC) se estudia aplicándolo a la \textbf{ecuación de prueba de Dahlquist}:
+\[
+    y' = \lambda y, \qquad \lambda \in \mathbb{C},
+\]
+con paso fijo $h > 0$, definiendo el parámetro complejo $\hat{h} = h\lambda$ (también denotado $z = h\lambda$).
+
+\subsection{Cómo calcular la región de estabilidad}
+\textcolor{blue}{
+Sean $\rho^*(r), \sigma^*(r)$ los polinomios característicos primero y segundo del predictor, y $\rho(r), \sigma(r)$ los del corrector (normalizados con $\alpha_k^* = \alpha_k = 1$).
+\paragraph{Paso 1: Obtener el polinomio de estabilidad $\pi(r, \hat{h})$.}
+Al aplicar el modo $P(EC)^\mu E^{1-t}$ a $y' = \lambda y$ y eliminar las aproximaciones intermedias $y_{n+k}^{[\nu]}$, se obtiene una ecuación en diferencias lineal cuyo polinomio característico (llamado \textbf{polinomio de estabilidad}) depende del modo elegido. Definiendo:
+\[
+    H = \hat{h}\beta_k, \qquad M_\mu(H) = \frac{H^\mu(1 - H)}{1 - H^\mu},
+\]
+se obtienen los siguientes polinomios de estabilidad:
+\begin{itemize}
+    \item \textbf{Modo $P(EC)^\mu E$ ($t = 0$):}
+    \[
+        \pi_{P(EC)^\mu E}(r, \hat{h}) = \rho(r) - \hat{h}\sigma(r) + M_\mu(H)\left[\rho^*(r) - \hat{h}\sigma^*(r)\right] = 0.
+    \]
+    En el caso particular $\mu = 1$ (\textbf{modo $PECE$}), como $M_1(H) = H = \hat{h}\beta_k$, queda:
+    \[
+        \pi_{PECE}(r, \hat{h}) = \rho(r) - \hat{h}\sigma(r) + \hat{h}\beta_k\left[\rho^*(r) - \hat{h}\sigma^*(r)\right] = 0.
+    \]
+    \item \textbf{Modo $P(EC)^\mu$ ($t = 1$):}
+    \[
+        \pi_{P(EC)^\mu}(r, \hat{h}) = \beta_k r^k\left[\rho(r) - \hat{h}\sigma(r)\right] + M_\mu(H)\left[\rho^*(r)\sigma(r) - \rho(r)\sigma^*(r)\right] = 0.
+    \]
+    Para $\mu = 1$ (\textbf{modo $PEC$}), dividiendo por $\beta_k$ resulta:
+    \[
+        \pi_{PEC}(r, \hat{h}) = r^k\left[\rho(r) - \hat{h}\sigma(r)\right] + \hat{h}\left[\rho^*(r)\sigma(r) - \rho(r)\sigma^*(r)\right] = 0.
+    \]
+\end{itemize}
+\paragraph{Paso 2: Definición de la región de estabilidad absoluta $\mathcal{R}_A$.}
+Un punto $\hat{h} \in \mathbb{C}$ pertenece a la región de estabilidad absoluta $\mathcal{R}_A$ si todas las raíces $r_s(\hat{h})$ del polinomio de estabilidad satisfacen la condición de estabilidad estricta:
+\[
+    |r_s(\hat{h})| < 1 \quad \text{para toda raíz } r_s \text{ de } \pi(r, \hat{h}) = 0.
+\]
+\paragraph{Paso 3: Trazado de la frontera $\partial\mathcal{R}_A$ (Método del lugar de la frontera).}
+Para determinar $\partial\mathcal{R}_A$, se impone que al menos una raíz esté sobre la circunferencia unidad, es decir, $r = e^{i\theta}$ con $\theta \in [0, 2\pi)$, y se resuelve la ecuación:
+\[
+    \pi\!\left(e^{i\theta}, \hat{h}\right) = 0
+\]
+para hallar $\hat{h}(\theta)$ en función de $\theta$:
+\begin{enumerate}
+    \item Como los coeficientes son reales, la región es \textbf{simétrica respecto al eje real}, por lo que basta con calcularla para $\theta \in [0, \pi]$ (semiplano superior $\operatorname{Im}(\hat{h}) \ge 0$).
+    \item A diferencia de un método multipaso puro (donde $\hat{h} = \rho(e^{i\theta})/\sigma(e^{i\theta})$ se despeja directamente), en un método PC la ecuación $\pi(e^{i\theta}, \hat{h}) = 0$ es un polinomio en $\hat{h}$ de grado mayor que $1$, por lo que se resuelve numéricamente (o mediante la fórmula cuadrática en el caso $PECE$) para cada $\theta$.
+    \item Finalmente, para decidir qué lado de la curva corresponde a $\mathcal{R}_A$, se evalúan las raíces en un punto de prueba (o se recuerda que ningún método PC convergente puede contener el eje real positivo en un entorno del origen).
+\end{enumerate}}
+
+\subsection{Regiones de estabilidad para métodos ABM (Figura 4.1)}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+    scale=1.65,
+    >=Stealth,
+    axis/.style={thick, black},
+    pece/.style={thick, blue!80!black, fill=blue!12, fill opacity=0.65},
+    pec2/.style={thick, teal!80!black, fill=teal!14, fill opacity=0.65},
+    pe/.style={thick, orange!85!black, fill=orange!15, fill opacity=0.65},
+    pec/.style={thick, red!75!black, fill=red!18, fill opacity=0.70},
+    lbl/.style={font=\scriptsize, anchor=east},
+    arr/.style={->, thin, black!80}
+]
+
+% Macro auxiliar para dibujar los ejes de cada subfigura
+\newcommand{\drawaxes}[1]{
+    \draw[axis] (-2.25,0) -- (0.35,0);
+    \draw[axis] (0,0) -- (0,2.15);
+    % Marcas eje real
+    \draw (-2,0.04) -- (-2,-0.04) node[below, font=\scriptsize] {$-2$};
+    \draw (-1,0.04) -- (-1,-0.04) node[below, font=\scriptsize] {$-1$};
+    % Marcas eje imaginario
+    \draw (-0.04,1) -- (0.04,1) node[right, font=\scriptsize] {$i$};
+    \draw (-0.04,2) -- (0.04,2) node[right, font=\scriptsize] {$2i$};
+    % Etiqueta de k
+    \node[font=\footnotesize] at (-1.1,-0.45) {$k = #1$};
+}
+
+% ======================== k = 1 ========================
+\begin{scope}[shift={(0,0)}]
+    % PE (Euler explícito: semicírculo exacto centrado en -1 de radio 1)
+    \draw[pe] (-2,0) arc[start angle=180, end angle=0, radius=1] -- cycle;
+    % PECE (|1 + z + z^2| <= 1)
+    \draw[pece] plot[smooth] coordinates {
+        (-1,0) (-1.06,0.40) (-1.00,0.80) (-0.80,1.16)
+        (-0.50,1.32) (-0.20,1.22) (0,1.00) (0.05,0.65) (0.02,0.30) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-0.90,0) (-0.78,0.38) (-0.55,0.68) (-0.25,0.82)
+        (0.05,0.82) (0.24,0.70) (0.22,0.52) (0.08,0.28) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.67,0) (-0.62,0.28) (-0.45,0.52) (-0.20,0.62) (-0.03,0.48) (0,0)
+    } -- cycle;
+
+    \drawaxes{1}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.88,1.12);
+    \draw[arr] (l2.east) -- (-0.42,0.76);
+    \draw[arr] (l3.east) -- (-1.68,0.73);
+    \draw[arr] (l4.east) -- (-0.56,0.42);
+\end{scope}
+
+% ======================== k = 2 ========================
+\begin{scope}[shift={(3.9,0)}]
+    % PECE
+    \draw[pece] plot[smooth] coordinates {
+        (-1.95,0) (-1.65,0.18) (-1.35,0.62) (-1.05,1.05)
+        (-0.70,1.30) (-0.30,1.38) (0.0,1.30) (0.12,1.14) (0.06,0.82) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-1.42,0) (-1.15,0.26) (-0.85,0.62) (-0.50,0.90)
+        (-0.15,1.02) (0.18,1.06) (0.06,0.80) (0,0.52) (0,0)
+    } -- cycle;
+    % PE (AB2)
+    \draw[pe] plot[smooth] coordinates {
+        (-1.00,0) (-0.92,0.30) (-0.74,0.60) (-0.48,0.80)
+        (-0.22,0.82) (-0.05,0.65) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.50,0) (-0.46,0.25) (-0.30,0.48) (-0.08,0.65)
+        (0.12,0.74) (0.03,0.48) (0,0)
+    } -- cycle;
+
+    \drawaxes{2}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.85,1.22);
+    \draw[arr] (l2.east) -- (-0.55,0.88);
+    \draw[arr] (l3.east) -- (-0.72,0.62);
+    \draw[arr] (l4.east) -- (-0.36,0.42);
+\end{scope}
+
+% ======================== k = 3 ========================
+\begin{scope}[shift={(0,-3.1)}]
+    % PECE
+    \draw[pece] plot[smooth] coordinates {
+        (-1.73,0) (-1.40,0.28) (-1.05,0.62) (-0.65,0.95)
+        (-0.25,1.15) (0.24,1.24) (0.08,0.96) (0,0.70) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-1.00,0) (-0.90,0.25) (-0.70,0.55) (-0.40,0.78)
+        (-0.10,0.88) (0.02,0.88) (0,0.62) (0,0)
+    } -- cycle;
+    % PE (AB3)
+    \draw[pe] plot[smooth] coordinates {
+        (-0.55,0) (-0.52,0.25) (-0.38,0.48) (-0.18,0.65)
+        (0.06,0.75) (0.01,0.52) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.30,0) (-0.28,0.16) (-0.18,0.30) (-0.05,0.36) (0,0.35) (0,0)
+    } -- cycle;
+
+    \drawaxes{3}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.68,0.95);
+    \draw[arr] (l2.east) -- (-0.52,0.70);
+    \draw[arr] (l3.east) -- (-0.36,0.48);
+    \draw[arr] (l4.east) -- (-0.20,0.26);
+\end{scope}
+
+% ======================== k = 4 ========================
+\begin{scope}[shift={(3.9,-3.1)}]
+    % PECE
+    \draw[pece] plot[smooth] coordinates {
+        (-1.28,0) (-1.12,0.25) (-0.85,0.55) (-0.50,0.78)
+        (-0.18,0.90) (0,0.92) (0,0)
+    } -- cycle;
+    % P(EC)^2
+    \draw[pec2] plot[smooth] coordinates {
+        (-0.85,0) (-0.78,0.22) (-0.58,0.45) (-0.30,0.60)
+        (0,0.66) (0,0)
+    } -- cycle;
+    % PE (AB4)
+    \draw[pe] plot[smooth] coordinates {
+        (-0.30,0) (-0.28,0.18) (-0.18,0.34) (-0.05,0.42)
+        (0,0.43) (0,0)
+    } -- cycle;
+    % PEC
+    \draw[pec] plot[smooth] coordinates {
+        (-0.16,0) (-0.14,0.10) (-0.08,0.17) (0,0.19) (0,0)
+    } -- cycle;
+
+    \drawaxes{4}
+
+    % Etiquetas y flechas
+    \node[lbl] (l1) at (-2.15,1.45) {PECE};
+    \node[lbl] (l2) at (-2.15,1.15) {$P(EC)^2$};
+    \node[lbl] (l3) at (-2.15,0.85) {PE};
+    \node[lbl] (l4) at (-2.15,0.55) {PEC};
+    \draw[arr] (l1.east) -- (-0.52,0.78);
+    \draw[arr] (l2.east) -- (-0.40,0.56);
+    \draw[arr] (l3.east) -- (-0.20,0.32);
+    \draw[arr] (l4.east) -- (-0.11,0.14);
+\end{scope}
+
+\end{tikzpicture}
+    \caption*{Regiones de estabilidad absoluta (semiplano superior) para los métodos Adams-Bashforth-Moulton (ABM) de orden $k = 1, 2, 3, 4$ en los modos $PECE$, $P(EC)^2$, $PE$ y $PEC$ (Lambert, Fig.~4.1).}
+    \label{fig:abm}
+\end{figure}
+
+De la Figura \ref{fig:abm} se extraen las siguientes conclusiones fundamentales:
+\begin{itemize}
+    \item \textbf{Ventaja de la evaluación final ($P(EC)^\mu E$ frente a $P(EC)^\mu$):} Aunque ambos modos tienen el mismo orden y el mismo PLTE, el polinomio $\pi_{P(EC)^\mu E}(r, \hat{h})$ tiene grado $k$, mientras que $\pi_{P(EC)^\mu}(r, \hat{h})$ tiene grado $2k$. Al tener que controlar el doble de raíces dentro del disco unidad, el modo $P(EC)^\mu$ presenta regiones de estabilidad notablemente más pequeñas. En particular, $PECE$ ofrece una región mayor que $P(EC)^2$ con el mismo coste de $2$ evaluaciones de $f$ por paso.
+    \item \textbf{Comparación con el predictor solo ($PE$):} La curva $PE$ corresponde al método explícito de Adams-Bashforth sin corrección. Se observa que aplicar $PEC$ (sin evaluación final) puede incluso empeorar la estabilidad respecto a $PE$, mientras que $PECE$ amplía significativamente la región para $k \ge 2$.
+    \item \textbf{Efecto del orden $k$:} A medida que aumenta el orden $k$ del método ABM, las regiones de estabilidad absoluta se reducen progresivamente, imponiendo restricciones más severas sobre el paso $h$ en problemas rígidos.
+\end{itemize}
+\section{Fórmulas BDF (Problemas \textit{Stiff})}
+
+Para construir las fórmulas de diferenciación regresiva (\textit{Backward Differentiation Formulas}, BDF), consideramos el polinomio de interpolación de Newton en diferencias regresivas que interpola a la solución $y(x)$ en los $k+1$ nodos $(x_n, y_n), (x_{n-1}, y_{n-1}), \dots, (x_{n-k}, y_{n-k})$:
+\[
+    p(x) = p(x_n + sh) = \sum_{i=0}^{k} (-1)^i \binom{-s}{i} \nabla^i y_n, \qquad \text{con } s = \frac{x - x_n}{h}.
+\]
+Derivando $p(x)$ respecto de $x$ (usando $\frac{d}{dx} = \frac{1}{h}\frac{d}{ds}$) e imponiendo que dicha derivada coincida con la ecuación diferencial $y' = f(x, y(x))$ en un nodo concreto, se obtienen dos familias de esquemas:
+
+\begin{itemize}
+    \item \textbf{Esquema BDF implícito (evaluando en $x = x_n$, es decir, $s = 0$):}
+    \[
+        \left. (p(x))' \right|_{x=x_n} = f_n \iff \left. \frac{d}{ds}(p(s)) \right|_{s=0} = h f_n
+    \]
+    lo que conduce al esquema:
+    \begin{equation}
+        \sum_{i=0}^{k} \delta_i \nabla^i y_n = h f_n. \tag{1}\label{eq:bdf_imp}
+    \end{equation}
+
+    \item \textbf{Esquema BDF explícito (evaluando en $x = x_{n-j}$, con $j = 1, \dots, k$):}
+    \[
+        \left. (p(x))' \right|_{x=x_{n-j}} = f_{n-j}.
+    \]
+    En particular, para $j = 1$ ($s = -1$):
+    \begin{equation}
+        \left. \frac{d}{ds}(p(s)) \right|_{s=-1} = h f_{n-1} \iff \sum_{i=0}^{k} \gamma_i \nabla^i y_n = h f_{n-1}. \tag{2} \label{eq:bdf_exp}
+    \end{equation}
+\end{itemize}
+
+\subsection*{Definición y función generatriz del BDF implícito}
+
+\noindent \textbf{Definición.} Se llama \textbf{método BDF implícito de $k$ pasos} al esquema \eqref{eq:bdf_imp}, donde los coeficientes $\{\delta_i\}_{i=1}^{k}$ son los del desarrollo de Maclaurin de la función generatriz:
+\begin{align*}
+    G(\xi) = \sum_{i=0}^{\infty} \delta_i \xi^i &= \sum_{i=0}^{\infty} \left. \frac{d}{ds} \binom{-s}{i} (-\xi)^i \right|_{s=0} \\
+    &= \left. \frac{d}{ds} (1 - \xi)^{-s} \right|_{s=0} \\
+    &= -\ln(1 - \xi) = \sum_{i=1}^{\infty} \frac{1}{i}\,\xi^i.
+\end{align*}
+Por tanto, $\delta_0 = 0$ y $\delta_i = \dfrac{1}{i}$ para todo $i \ge 1$, por lo que la fórmula BDF implícita de $k$ pasos se escribe explícitamente como:
+\[
+    \sum_{i=1}^{k} \frac{1}{i}\,\nabla^i y_n = h f_n.
+\]
+
+\subsection*{Definición y función generatriz del BDF explícito}
+
+\noindent \textbf{Definición.} Se llama \textbf{método BDF explícito de $k$ pasos} ($k > 1$) al esquema obtenido al evaluar la derivada del polinomio interpolador en $s = -1$ (en lugar de $s = 0$ como en el BDF implícito). Sus coeficientes $\{\gamma_i\}_{i=0}^{k}$ provienen del desarrollo de Maclaurin de la función generatriz:
+\[
+    G_{\text{exp}}(\xi) = \left. \frac{d}{ds}(1 - \xi)^{-s} \right|_{s=-1} = \left. -(1 - \xi)^{-s}\ln(1 - \xi) \right|_{s=-1} = -(1 - \xi)\ln(1 - \xi).
+\]
+
+\begin{itemize}
+    \item \textbf{Observación (ejemplo para $k = 2$ pasos):}
+    \begin{align*}
+        \text{BDF implícito:} \quad & \delta_0 y_n + \delta_1 \nabla y_n + \delta_2 \nabla^2 y_n = h f_n, \\
+        \text{BDF explícito:} \quad & \gamma_0 y_n + \gamma_1 \nabla y_n + \gamma_2 \nabla^2 y_n = h f_{n-1}.
+    \end{align*}
+
+    \item \textbf{Orden y error de truncamiento local:}
+    Al truncar la serie en la diferencia $k$-ésima, el término principal del error de truncamiento local es de orden $k+1$, por lo que ambos métodos (implícito y explícito de $k$ pasos) tienen \textbf{orden $p = k$}:
+    \begin{align*}
+        \text{BDF implícito:} \quad & \delta_{k+1} \nabla^{k+1} y_n + \mathcal{O}(h^{k+2}) = \delta_{k+1} h^{k+1} y^{(k+1)}(x_n) + \mathcal{O}(h^{k+2}), \\
+        \text{BDF explícito:} \quad & \gamma_{k+1} \nabla^{k+1} y_n + \mathcal{O}(h^{k+2}) = \gamma_{k+1} h^{k+1} y^{(k+1)}(x_n) + \mathcal{O}(h^{k+2}).
+    \end{align*}
+\end{itemize}
+
+\subsection*{Región de estabilidad de los métodos BDF (Lambert, pp.~98, 100)}
+
+En los métodos BDF implícitos (para $k \le 6$), la región de estabilidad absoluta incluye siempre el \textbf{eje real negativo} completo (son $A_0$-estables y \textit{stiffly stable}).
+
+\begin{itemize}
+    \item \textbf{Ejemplo: BDF implícito de 2 pasos (BDF2).}
+    Desarrollando $\nabla y_n + \frac{1}{2}\nabla^2 y_n = h f_n$ y normalizando el coeficiente de $y_n$ a $1$, se obtiene la fórmula:
+    \[
+        y_n - \frac{4}{3}y_{n-1} + \frac{1}{3}y_{n-2} = \frac{2}{3}h f_n.
+    \]
+    \begin{itemize}
+        \item \textbf{Cero-estabilidad y convergencia:} El primer polinomio característico es:
+        \[
+            \rho(x) = x^2 - \frac{4}{3}x + \frac{1}{3} = 0 \implies x_1 = 1, \quad x_2 = \frac{1}{3}.
+        \]
+        Como todas las raíces cumplen $|x_i| \le 1$ y la raíz de módulo $1$ es simple, el método es \textbf{cero-estable}. Al ser además consistente (orden $2$), por el teorema de Dahlquist es \textbf{convergente}.
+
+        \item \textbf{Región de estabilidad absoluta:} Aplicando el método a la ecuación de prueba $y' = \lambda y$ y denotando $\mu = h\lambda$:
+        \[
+            y_n - \frac{4}{3}y_{n-1} + \frac{1}{3}y_{n-2} = \frac{2\mu}{3} y_n \iff \left(1 - \frac{2\mu}{3}\right)x^2 - \frac{4}{3}x + \frac{1}{3} = 0.
+        \]
+        Multiplicando por $3$, queda $(3 - 2\mu)x^2 - 4x + 1 = 0$, cuyas raíces son:
+        \[
+            x = \frac{4 \pm \sqrt{16 - 4(3 - 2\mu)}}{2(3 - 2\mu)} = \frac{2 \pm \sqrt{1 + 2\mu}}{3 - 2\mu} = \frac{-2 \pm \sqrt{1 + 2\mu}}{-3 + 2\mu}.
+        \]
+        Para trazar la frontera de la región de estabilidad (por ejemplo, con \texttt{RegionPlot} en Mathematica), se impone $|x(\mu)| < 1$ (o $x = e^{i\theta}$ en la frontera).
+    \end{itemize}
+\end{itemize}
+
+\section{Ejercicios: Predictor-Corrector con AB y BDF2}
+
+\subsection*{Ejercicio 1: Predictor AB1 y Corrector BDF2 en modo $PECE$}
+
+\noindent \textbf{Ejercicio.} Determinar el orden y la región de estabilidad del esquema predictor-corrector con una corrección ($\mu = 1$) tomando como predictor Adams-Bashforth de 1 paso (Euler explícito, orden $p^* = 1$) y como corrector BDF de 2 pasos (orden $p = 2$).
+
+\begin{enumerate}
+    \item \textbf{Orden del método:}
+    Como $p^* = 1$, $p = 2$ (es decir, $p^* = p - 1$) y se realiza $\mu = 1$ corrección, por la teoría general ($\mu = p - p^*$) el método alcanza \textbf{orden $2$} (el mismo que el corrector, aunque su PLTE queda contaminado por el predictor).
+
+    \item \textbf{Polinomio y región de estabilidad:}
+    Aplicamos el método a la ecuación de prueba $y' = \lambda y$ y denotamos $\hat{h} = \lambda h$:
+    \begin{itemize}
+        \item \textbf{Predictor (AB1):}
+        \[
+            y_{n+1} = y_n + h f_n \implies y_{n+1}^P = y_n + \lambda h y_n = (1 + \hat{h})\,y_n.
+        \]
+        \item \textbf{Corrector (BDF2):}
+        \[
+            y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2}{3}h f_{n+1}^P = \frac{2\hat{h}}{3}\,y_{n+1}^P.
+        \]
+    \end{itemize}
+    Sustituyendo $y_{n+1}^P = (1 + \hat{h})\,y_n$ en el corrector:
+    \[
+        y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2\hat{h}}{3}(1 + \hat{h})\,y_n.
+    \]
+    Pasando todo al primer miembro:
+    \[
+        y_{n+1} - \left[ \frac{4}{3} + \frac{2\hat{h}}{3}(1 + \hat{h}) \right] y_n + \frac{1}{3}y_{n-1} = 0.
+    \]
+    El \textbf{polinomio de estabilidad} es:
+    \[
+        \pi(x, \hat{h}) = x^2 - \left[ \frac{4}{3} + \frac{2\hat{h}}{3}(1 + \hat{h}) \right] x + \frac{1}{3} = 0.
+    \]
+    La región de estabilidad absoluta está formada por los $\hat{h} \in \mathbb{C}$ tales que ambas raíces $x_1(\hat{h}), x_2(\hat{h})$ satisfacen $|x_i(\hat{h})| < 1$.\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+
+    % Sombreado del exterior de la curva (región de estabilidad absoluta)
+    \fill[blue!15, even odd rule]
+        (-4.5,-3.5) rectangle (5.5,3.5)
+        plot[domain=0:360, samples=180, variable=\t]
+            ({(1 - cos(\t))^2}, {sin(\t)*(2 - cos(\t))}) -- cycle;
+
+    % Cuadrícula auxiliar suave
+    %\draw[help lines, color=gray!30, step=1] (-4.5,-3.5) grid (5.5,3.5);
+
+    % Borde exacto de la región de inestabilidad
+    \draw[thick, blue!80!black]
+        plot[domain=0:360, samples=180, variable=\t]
+            ({(1 - cos(\t))^2}, {sin(\t)*(2 - cos(\t))}) -- cycle;
+
+    % Ejes coordenados
+    \draw[->, thick] (-4.7,0) -- (5.8,0) node[right, font=\small] {$\operatorname{Re}(\mu)$};
+    \draw[->, thick] (0,-3.7) -- (0,3.8) node[above, font=\small] {$\operatorname{Im}(\mu)$};
+
+    % Marcas en el eje real
+    \foreach \x in {-4,-2,2,4} {
+        \draw (\x,0.1) -- (\x,-0.1) node[below, font=\footnotesize] {$\x$};
+    }
+    % Marcas en el eje imaginario
+    \foreach \y in {-3,-2,-1,1,2,3} {
+        \draw (-0.1,\y) -- (0.1,\y) node[left, font=\footnotesize] {$\y i$};
+    }
+
+    % Etiquetas de las regiones
+    \node[blue!60!black, font=\normalsize] at (-2.5, 2.0) {$\mathcal{R}_A$};
+    \node[black!75, font=\footnotesize] at (2.0, 0.5) {Inestable};
+
+\end{tikzpicture}
+\caption*{Región de estabilidad absoluta $\mathcal{R}_A$ (zona sombreada) del método BDF2 en el plano complejo $\mu = h\lambda$. Al contener todo el semiplano izquierdo $\operatorname{Re}(\mu) < 0$, el método es $A$-estable.}
+\label{fig:reg_est_bdf2}
+\end{figure}
+\end{enumerate}
+
+\subsection*{Ejercicio 2: Predictor AB2 y Corrector BDF2 en modo $PECE$}
+\noindent \textbf{Ejercicio.} Determinar el orden y la región de estabilidad del esquema predictor-corrector ($\mu = 1$) tomando como predictor Adams-Bashforth de 2 pasos (orden $p^* = 2$) y como corrector BDF de 2 pasos (orden $p = 2$).
+
+\begin{enumerate}
+    \item \textbf{Orden del método:}
+    Como $p^* = p = 2$ y $\mu = 1 \ge 1$, el método tiene \textbf{orden $2$} y exactamente el \textbf{mismo PLTE} que BDF2 por sí solo.
+
+    \item \textbf{Polinomio y región de estabilidad:}
+    Aplicamos ambos métodos a $y' = \lambda y$ (con $\hat{h} = \lambda h$):
+    \begin{itemize}
+        \item \textbf{Predictor (AB2):}
+        \[
+            y_{n+1} = y_n + h\left(f_n + \frac{1}{2}\nabla f_n\right) = y_n + h\left(\frac{3}{2}f_n - \frac{1}{2}f_{n-1}\right).
+        \]
+        Sustituyendo $f_n = \lambda y_n$ y $f_{n-1} = \lambda y_{n-1}$:
+        \[
+            y_{n+1}^P = y_n + \hat{h}\left(\frac{3}{2}y_n - \frac{1}{2}y_{n-1}\right) = \left(1 + \frac{3\hat{h}}{2}\right)y_n - \frac{\hat{h}}{2}y_{n-1}.
+        \]
+        \item \textbf{Corrector (BDF2):}
+        \[
+            y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2\hat{h}}{3}\,y_{n+1}^P.
+        \]
+    \end{itemize}
+    Sustituyendo $y_{n+1}^P$ en el corrector:
+    \[
+        y_{n+1} - \frac{4}{3}y_n + \frac{1}{3}y_{n-1} = \frac{2\hat{h}}{3}\left[ \left(1 + \frac{3\hat{h}}{2}\right)y_n - \frac{\hat{h}}{2}y_{n-1} \right].
+    \]
+    Agrupando términos en $y_{n+1}$, $y_n$ e $y_{n-1}$:
+    \[
+        y_{n+1} - \left[ \frac{4}{3} + \frac{2\hat{h}}{3}\left(1 + \frac{3\hat{h}}{2}\right) \right] y_n + \left(\frac{1}{3} + \frac{\hat{h}^2}{3}\right) y_{n-1} = 0.
+    \]
+    El \textbf{polinomio de estabilidad} es:
+    \[
+        \pi(x, \hat{h}) = x^2 - \left( \frac{4}{3} + \frac{2\hat{h}}{3} + \hat{h}^2 \right) x + \frac{1 + \hat{h}^2}{3} = 0.
+    \]
+    Nuevamente, la región de estabilidad absoluta se obtiene imponiendo $|x_i(\hat{h})| < 1$ para las dos raíces del polinomio.
+\end{enumerate}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.75, >=Stealth]
+
+    % Cuadrícula auxiliar suave
+    %\draw[help lines, color=gray!25, step=0.5] (-1.5,-1.7) grid (0.7,1.7);
+
+    % Región de estabilidad absoluta (contorno cerrado)
+    \draw[thick, blue!80!black, fill=blue!15, fill opacity=0.75]
+        plot[smooth cycle] coordinates {
+            ( 0.000,  0.000)
+            ( 0.038,  0.528)
+            ( 0.134,  0.916)
+            ( 0.145,  1.157)
+            ( 0.065,  1.309)
+            (-0.250,  1.392)
+            (-0.603,  1.176)
+            (-0.745,  0.957)
+            (-0.848,  0.669)
+            (-0.926,  0.320)
+            (-1.000,  0.000)
+            (-0.926, -0.320)
+            (-0.848, -0.669)
+            (-0.745, -0.957)
+            (-0.603, -1.176)
+            (-0.250, -1.392)
+            ( 0.065, -1.309)
+            ( 0.145, -1.157)
+            ( 0.134, -0.916)
+            ( 0.038, -0.528)
+        };
+
+    % Ejes coordenados
+    \draw[->, thick] (-1.6,0) -- (0.8,0) node[right, font=\small] {$\operatorname{Re}(\hat{h})$};
+    \draw[->, thick] (0,-1.85) -- (0,1.85) node[above, font=\small] {$\operatorname{Im}(\hat{h})$};
+
+    % Marcas en el eje real
+    \draw (-1,0.05) -- (-1,-0.05) node[below left, font=\footnotesize] {$-1$};
+    \draw (-0.5,0.05) -- (-0.5,-0.05) node[below, font=\footnotesize] {$-0.5$};
+
+    % Marcas en el eje imaginario
+    \foreach \y in {-1,1} {
+        \draw (-0.05,\y) -- (0.05,\y) node[right, font=\footnotesize] {$\y i$};
+    }
+
+    % Puntos extremos notables
+    \fill[blue!80!black] (-0.250,  1.392) circle (1.2pt)
+        node[above left, font=\scriptsize, black] {$-0.25 + 1.39i$};
+    \fill[blue!80!black] (-0.250, -1.392) circle (1.2pt)
+        node[below left, font=\scriptsize, black] {$-0.25 - 1.39i$};
+
+    % Etiqueta de la región
+    \node[blue!60!black, font=\normalsize] at (-0.42, 0.55) {$\mathcal{R}_A$};
+
+\end{tikzpicture}
+\caption*{Región de estabilidad absoluta $\mathcal{R}_A$ del método Predictor-Corrector AB2--BDF2 en modo $PECE$ ($\mu = 1$).}
+\label{fig:reg_est_ej2}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Programaci\'on de un m\'etodo Multipaso Predictor-Corrector AB-AM}
+
+\begin{lstlisting}[language=Mathematica]
+
+(******************************************************************)
+(* 1. DEFINICI\'ON DEL PROBLEMA (EDO DE 2º ORDEN -> SISTEMA DE 1º)*)
+(******************************************************************)
+
+\[Omega] = 1;
+\[Epsilon] = 10^-2;
+
+(* Ecuación original: y'' + \[Omega]^2 y - \[Epsilon] y^3 = x
+   Cambio de variable: Y = {y1, y2} = {y, y'}
+   Sistema: y1' = y2 ;  y2' = -\[Omega]^2 y1 + \[Epsilon] y1^3 + x *)
+f[x_, Y_] := {Y[[2]], -\[Omega]^2*Y[[1]] + \[Epsilon]*Y[[1]]^3 + x};
+
+h = 0.1;         (* Tamaño de paso *)
+xn = x0 = 1;     (* Punto inicial; xn se irá actualizando en el bucle *)
+Y0 = {1, 0};     (* Condiciones iniciales: {y(x0), y'(x0)} *)
+xf = 2;          (* Extremo final del intervalo [1, 2] *)
+
+(******************************************************************)
+(* 2. PARÁMETROS DEL MÉTODO PREDICTOR-CORRECTOR P(EC)^Ncor E      *)
+(******************************************************************)
+
+kp = 5;       (* Grado máximo de diferencias regresivas del Predictor AB -> Orden kp+1 = 6 *)
+kc = 6;       (* Grado máximo de diferencias regresivas del Corrector AM -> Orden kc+1 = 7 *)
+k = Max[kp, kc]; (* Historial máximo necesario para construir la tabla de diferencias *)
+Ncor = 3;     (* Número de correcciones -> Esquema P(EC)^3 E *)
+Nit = IntegerPart[(xf - xn)/h]; (* Número total de pasos para llegar de x0 a xf *)
+
+(********** fin toma datos ***********)
+
+(******************************************************************)
+(* 3. SOLUCIÓN DE REFERENCIA ("EXACTA") CON NDSolve               *)
+(******************************************************************)
+
+(* Resolvemos numéricamente con altísima precisión desde x0 - k*h hasta xf:
+   - El tramo [x0 - k*h, x0] sirve para arrancar el método multipaso (valores previos).
+   - El tramo [x0, xf] sirve para medir el error de nuestro algoritmo.
+   - InterpolationOrder -> All evita el error de interpolación cúbica por defecto. *)
+s = NDSolve[{y1'[x] == f[x, {y1[x], y2[x]}][[1]], 
+    y2'[x] == f[x, {y1[x], y2[x]}][[2]], y1[x0] == Y0[[1]], 
+    y2[x0] == Y0[[2]]}, {y1, y2}, {x, x0 - k*h, xf}, 
+   AccuracyGoal -> 36, WorkingPrecision -> 36, 
+   InterpolationOrder -> All];
+
+(* Función vectorial Y[x] = {y(x), y'(x)} extraída de NDSolve *)
+Y[x_] := Evaluate[{y1[x], y2[x]} /. s[[1]]];
+
+(* Inicialización de la solución actual y de las listas para graficar *)
+Yn = Y0;
+soly = {{xn, Yn[[1]]}};                          (* Pares {x, y(x)} *)
+solyp = {{xn, Yn[[2]]}};                         (* Pares {x, y'(x)} *)
+err = {{xn, Abs[Yn[[1]] - Y[xn][[1]]]}};         (* Error absoluto en y(x) *)
+
+(******************************************************************)
+(* 4. COEFICIENTES DE ADAMS EN DIFERENCIAS REGRESIVAS             *)
+(******************************************************************)
+
+(* Funciones generatrices de los coeficientes en diferencias regresivas:
+   - GAB: Adams-Bashforth (explícito, predictor)
+   - GAM: Adams-Moulton (implícito, corrector) *)
+GAB[\[Xi]_] := -\[Xi]/((1 - \[Xi])*Log[1 - \[Xi]]);
+GAM[\[Xi]_] := -\[Xi]/Log[1 - \[Xi]];
+
+(* Desarrollo de Taylor en \[Xi]=0 para extraer los vectores de coeficientes:
+   \[Alpha] = {\[Gamma]_0, \[Gamma]_1, ..., \[Gamma]_kp}
+   \[Beta]  = {\[Gamma]*_0, \[Gamma]*_1, ..., \[Gamma]*_kc} *)
+\[Alpha] = 
+  CoefficientList[Normal[Series[GAB[\[Xi]], {\[Xi], 0, kp}]], \[Xi]];
+\[Beta] = 
+  CoefficientList[Normal[Series[GAM[\[Xi]], {\[Xi], 0, kc}]], \[Xi]];
+
+(******************************************************************)
+(* 5. TABLA INICIAL DE DIFERENCIAS REGRESIVAS EN x0               *)
+(******************************************************************)
+
+(* Evaluamos f en los k+1 nodos hacia atrás: {f_n, f_{n-1}, ..., f_{n-k}} *)
+dif = Table[f[xn - i*h, Y[xn - i*h]], {i, 0, k}];
+
+(* Doble bucle para transformar 'dif' en {\nabla^0 f_n, \nabla^1 f_n, ..., \nabla^k f_n}:
+   - j controla el orden de la diferencia (de 1 a k).
+   - i recorre el vector de derecha a izquierda (paso -1) para no sobrescribir
+     valores que aún se necesitan en esa misma pasada. *)
+Do[Do[dif[[i]] = dif[[i - 1]] - dif[[i]], {i, k + 1, j + 1, -1}], {j, 1, k}];
+
+(******************************************************************)
+(* 6. BUCLE PRINCIPAL DE INTEGRACIÓN: P(EC)^3 E                   *)
+(******************************************************************)
+
+Do[
+  (* --- ETAPA P (Predictor: Adams-Bashforth) --- *)
+  (* Usamos solo las primeras kp+1 diferencias de 'dif' (producto escalar con '.') *)
+  Ynp = Yn + h*\[Alpha] . Take[dif, kp + 1];
+  xn = xn + h; (* Avanzamos al nuevo nodo x_{n+1} *)
+  
+  (* --- ETAPAS (EC)^Ncor (Evaluación y Corrección: Adams-Moulton) --- *)
+  Do[ 
+   (* E: Creamos una copia temporal 'difn1' metiendo f(x_{n+1}, Ynp) al principio.
+      Se usa copia temporal para NO machacar 'dif' (que guarda las diferencias en x_n)
+      durante las Ncor iteraciones del corrector. *)
+   difn1 = Prepend[dif, f[xn, Ynp]];
+   
+   (* Actualizamos la fila de diferencias regresivas en x_{n+1} hasta orden kc *)
+   Do[difn1[[j + 1]] = difn1[[j]] - difn1[[j + 1]], {j, 1, kc}];
+   
+   (* Eliminamos el último elemento sobrante para mantener el tamaño de la lista *)
+   difn1 = Delete[difn1, Length[difn1]];
+   
+   (* C: Recalculamos Ynp con Adams-Moulton partiendo SIEMPRE del punto base Yn *)
+   Ynp = Yn + h*(\[Beta] . Take[difn1, kc + 1]);
+   , {c, 1, Ncor}];
+  
+  (* Aceptamos la última corrección como la solución definitiva Y_{n+1} *)
+  Yn = Ynp;
+  
+  (* --- ETAPA E FINAL (Re-evaluación y actualización definitiva de 'dif') --- *)
+  (* Metemos f(x_{n+1}, Y_{n+1}) en 'dif' y actualizamos las diferencias para el paso siguiente *)
+  PrependTo[dif, f[xn, Yn]];
+  Do[dif[[j + 1]] = dif[[j]] - dif[[j + 1]], {j, 1, k}];
+  dif = Delete[dif, Length[dif]];
+  
+  (* Guardamos solución numérica y error absoluto en el nodo actual *)
+  AppendTo[soly, {xn, Yn[[1]]}];
+  AppendTo[solyp, {xn, Yn[[2]]}];
+  AppendTo[err, {xn, Abs[Yn[[1]] - Y[xn][[1]]]}];
+  , {i, 1, Nit}];
+
+(******************************************************************)
+(* 7. REPRESENTACIÓN GRÁFICA                                      *)
+(******************************************************************)
+
+ListLinePlot[err, PlotStyle -> Red] (* Evolución del error en y(x) *)
+ListLinePlot[{soly, solyp}, PlotStyle -> {Green, Blue}, 
+ PlotRange -> All, PlotLegends -> {"y(x)", "y'(x)"}] (* Solución y derivada *)
+\end{lstlisting}
+
+\subsection*{Puntos clave para el examen}
+\begin{itemize}
+\item \textbf{Esquema implementado:} Es un método $P(EC)^3E$ (1 predicción, 3 pares evaluación-corrección y 1 evaluación final para actualizar \texttt{dif}) con predictor \textbf{Adams-Bashforth de orden 6} ($k_p = 5$) y corrector \textbf{Adams-Moulton de orden 7} ($k_c = 6$).\item \textbf{Por qué existe \texttt{difn1} dentro del corrector:} Cada iteración del corrector necesita combinar la nueva evaluación $f(x_{n+1}, Y_{n+1}^{(c-1)})$ con las diferencias regresivas del paso $x_n$ almacenadas en \texttt{dif}. Si se modificase \texttt{dif} directamente en la primera corrección, se perdería el historial de $x_n$ necesario para la segunda y tercera corrección.
+
+\item \textbf{Por qué el corrector suma sobre \texttt{Yn} y no sobre \texttt{Ynp}:} Tanto Adams-Bashforth como Adams-Moulton son fórmulas del tipo
+\[Y_{n+1} = Y_n + h \sum_{j=0}^{k} \gamma_j \nabla^j f.\]
+Solo cambia la aproximación de la integral; el punto base de partida es siempre $Y_n$.
+
+\item \textbf{Por qué \texttt{Take[dif, kp + 1]}:} El vector \texttt{dif} se construye con tamaño $k + 1 = \max(k_p, k_c) + 1 = 7$ elementos, mientras que el vector $\alpha$ del predictor solo tiene $k_p + 1 = 6$ coeficientes. Sin \texttt{Take}, el producto escalar (\texttt{.}) produciría un error de dimensiones.
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment} Otros apuntes Studium
+
+\subsection*{Algoritmo Predictor-Corrector ($PECE$ y $P(EC)^n E^s$)}
+
+Hasta aquí ambos métodos son muy parecidos; sin embargo, existe una gran diferencia entre Adams-Bashforth y Adams-Moulton: en la ecuación (3.3.2) no es inmediato despejar $y_n$, ya que aparece dentro de $f_n = f(x_n, y_n)$, con lo que el método resulta \textbf{implícito}.
+
+Un mecanismo habitual para evitar la resolución de ecuaciones no lineales en cada paso consiste en combinar ambos métodos formando un esquema \textbf{Predictor-Corrector}, utilizando Adams-Bashforth como \emph{predictor} y Adams-Moulton como \emph{corrector}. En cada iteración se realizan los siguientes cuatro pasos:
+\begin{enumerate}
+    \item \textbf{Predicción ($P$):} Se estima una primera aproximación $y_n^{(0)}$ utilizando el método explícito de Adams-Bashforth.
+    \item \textbf{Evaluación ($E$):} Se evalúa por primera vez la función en la predicción obtenida:
+    \[
+        f_n^{(0)} = f\bigl(x_n, y_n^{(0)}\bigr).
+    \]
+    \item \textbf{Corrección ($C$):} Se aplica la fórmula de Adams-Moulton (cuyo error de truncado es menor para $h$ suficientemente pequeño) sustituyendo $f_n$ por $f_n^{(0)}$, para obtener la aproximación corregida $y_n^{(1)}$.
+    \item \textbf{Re-evaluación ($E$):} Se evalúa nuevamente la función con el valor corregido:
+    \[
+        f_n^{(1)} = f\bigl(x_n, y_n^{(1)}\bigr),
+    \]
+    ya que este valor será necesario en las diferencias de la siguiente iteración.
+\end{enumerate}
+
+Este esquema se denomina \textbf{PECE}. En general, todos los algoritmos predictor-corrector responden a la estructura
+\[
+    P(EC)^n E^s, \qquad \text{con } s = 0 \text{ o } s = 1,
+\]
+donde $n$ indica el número de aplicaciones sucesivas del corrector. Lo más habitual es utilizar como predictor el método de Adams-Bashforth con el mismo número de pasos, aunque también puede emplearse un Runge-Kutta del orden correspondiente. Al igual que en los métodos explícitos, la inicialización de los primeros pasos mediante un método de Runge-Kutta resulta fundamental para no degradar la precisión global.
+
+\subsection*{Orden de convergencia y forma desarrollada}
+
+Aparentemente este esquema es más costoso en número de evaluaciones y podría pensarse que el error final acumulará las estimaciones sucesivas. Sin embargo, el error con los esquemas predictor-corrector suele ser sensiblemente menor, ya que el orden del corrector de Adams-Moulton supera en una unidad al del predictor de Adams-Bashforth (para un mismo grado $q$ del polinomio interpolador):
+\begin{itemize}
+    \item En un esquema \textbf{PECE} ($n=1$), el orden global del método coincide con el del predictor (aunque con una constante de error distinta).
+    \item En un esquema $\mathbf{P(EC)^n E}$ con $\mathbf{n \ge 2}$ (aplicando al menos dos correcciones), el esquema alcanza plenamente el orden superior del método corrector de Adams-Moulton.
+\end{itemize}
+
+Desarrollando las diferencias regresivas $\nabla^i f_n$ en (3.3.2), el corrector de Adams-Moulton se escribe como
+\begin{equation*}
+    y_n - y_{n-1} = h \sum_{i=0}^{q} \gamma_{q,i}^* f_{n-i},
+    \tag{3.3.5}
+\end{equation*}
+cuyos coeficientes $\gamma_{q,i}^*$ para $q = 0, \dots, 5$ figuran en la Tabla~\ref{tab:gamma_qi_am}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Coeficientes $\gamma_{q,i}^*$ de Adams-Moulton en forma explícita ($q = 0, \dots, 5$).}
+    \label{tab:gamma_qi_am}
+    \renewcommand{\arraystretch}{1.4}
+    \small
+    \begin{tabular}{ccccccc}
+        \toprule
+        $q \backslash i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+        \midrule
+        $\gamma_{0,i}^*$ & $1$ & $0$ & $0$ & $0$ & $0$ & $0$ \\[0.2em]
+        $\gamma_{1,i}^*$ & $\dfrac{1}{2}$ & $\dfrac{1}{2}$ & $0$ & $0$ & $0$ & $0$ \\[0.4em]
+        $\gamma_{2,i}^*$ & $\dfrac{5}{12}$ & $\dfrac{8}{12}$ & $-\dfrac{1}{12}$ & $0$ & $0$ & $0$ \\[0.4em]
+        $\gamma_{3,i}^*$ & $\dfrac{9}{24}$ & $\dfrac{19}{24}$ & $-\dfrac{5}{24}$ & $\dfrac{1}{24}$ & $0$ & $0$ \\[0.4em]
+        $\gamma_{4,i}^*$ & $\dfrac{251}{720}$ & $\dfrac{646}{720}$ & $-\dfrac{264}{720}$ & $\dfrac{106}{720}$ & $-\dfrac{19}{720}$ & $0$ \\[0.4em]
+        $\gamma_{5,i}^*$ & $\dfrac{475}{1440}$ & $\dfrac{1427}{1440}$ & $-\dfrac{798}{1440}$ & $\dfrac{482}{1440}$ & $-\dfrac{173}{1440}$ & $\dfrac{27}{1440}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section*{3.5. Resumen de Orden y Constantes de Error}
+
+Al realizar el desarrollo de Taylor de $y(x - ih)$ e $y'(x - ih)$ en torno a $x_n$, el término principal del error de truncado local adopta la forma $C_p h^p y^{(p)}(x) + O(h^{p+1})$. En la Tabla~\ref{tab:orden_multipaso} se comparan el orden y la constante del error de los métodos multipaso principales de $k$ pasos.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Orden del método y constante del error principal para $k$ pasos.}
+    \label{tab:orden_multipaso}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Método} & \textbf{Orden del método} & \textbf{Constante del error} & \textbf{Número de pasos} \\
+        \midrule
+        Adams-Bashforth & $k$ & $\gamma_k$ & $k$ \\
+        Adams-Moulton & $k+1$ & $\gamma_{k+1}^*$ & $k$ \\
+        BDF explícito & $k$ & $\delta_{1, k+1}$ & $k$ \\
+        BDF implícito & $k$ & $\delta_{0, k+1}$ & $k$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section*{3.8. Selección de Problemas de Predictor-Corrector}
+
+\subsection*{Problema 2: Esquema PECE de 2 pasos (Adams-Bashforth / Adams-Moulton)}
+
+Escríbase un programa del método de Adams-Moulton de 2 pasos (regla del trapecio), con el Adams-Bashforth del mismo número de pasos como predictor, para resolver el P.V.I.
+\begin{equation*}
+    y'(x) = \sin(x), \qquad y(0) = 5,
+    \tag{3.8.1}
+\end{equation*}
+con $x \in [0, 2]$ y longitudes de paso $h = 0.1$, $h = 0.01$ y $h = 0.001$.
+
+\textbf{Solución:} Implementación en Mathematica del esquema $PECE$:
+
+\begin{lstlisting}
+h = 0.1;
+x1 = 0;
+xf = 2;
+niter = (xf - x1)/h;
+x0 = x1 - h;
+y1 = 5;
+y0 = 6 - Cos[x0];
+f[x_, y_] := Sin[x];
+g[x_] := -Cos[x] + 6;
+
+For[j = 1, j <= niter, j++,
+  y3 = y1 + h*(3/2*f[x1, y1] - 1/2*f[x0, y0]);       (* Predictor AB2 *)
+  y2 = y1 + h*(f[x1 + h, y3] + f[x1, y1])/2;         (* Corrector AM2 *)
+  y0 = y1;
+  y1 = y2;
+  x0 = x1;
+  x1 = x1 + h;
+  Print[x1];
+  Print[N[y1, 15]];
+  Print[N[y1 - g[x1]]];
+]
+\end{lstlisting}
+
+Los resultados obtenidos para distintos tamaños de paso se resumen en la Tabla~\ref{tab:prob2_pece}. Aunque el corrector de Adams-Moulton es de orden $3$, en el esquema conjunto $PECE$ prevalece el orden $2$ del predictor de Adams-Bashforth, obteniéndose errores sensiblemente inferiores al método explícito puro.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resultados y errores del esquema PECE de 2 pasos para $y' = \sin(x)$, $y(0) = 5$.}
+    \label{tab:prob2_pece}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabular}{llcccc}
+        \toprule
+        \textbf{Paso} & $x_n$ & $0.1$ & $0.2$ & $1.0$ & $2.0$ \\
+        \midrule
+        $h = 0.1$ & $y_n$ & $5.0049916708$ & $5.0199168082$ & $5.4593145488$ & $6.4149665174$ \\
+                  & Error & $-4.16389 \times 10^{-6}$ & $-0.000383145$ & $0.0017013$ & $-0.00118032$ \\
+        \midrule
+        \textbf{Paso} & $x_n$ & $0.01$ & $0.02$ & $1.0$ & $2.0$ \\
+        \midrule
+        $h = 0.01$ & $y_n$ & $5.0000499991$ & $5.0001999916$ & $5.4596938633$ & $6.4161350353$ \\
+                   & Error & $-4.1666 \times 10^{-10}$ & $-1.6666 \times 10^{-9}$ & $-3.8308 \times 10^{-6}$ & $0.0000588$ \\
+        \midrule
+        \textbf{Paso} & $x_n$ & $0.001$ & $0.002$ & $1.0$ & $2.0$ \\
+        \midrule
+        $h = 0.001$ & $y_n$ & $5.0000004999$ & $5.0000019999$ & $5.4596976558$ & $6.4161467185$ \\
+                    & Error & $-4.0856 \times 10^{-14}$ & $3.3395 \times 10^{-13}$ & $-4.9597 \times 10^{-8}$ & $-1.18012 \times 10^{-7}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Problema 5: Esquema $P(EC)^2 E$ de 3 pasos con inicialización Runge-Kutta}
+
+Escríbase un programa para resolver el problema no lineal
+\begin{equation*}
+    y'(x) = 1 - x\,y(x)^2, \qquad y(0) = 0,
+    \tag{3.8.4}
+\end{equation*}
+con $h = 0.1$, $h = 0.01$ y $h = 0.001$ para $x \in [0, 5]$, utilizando un esquema $P(EC)^2 E$ cuyo corrector sea el método de Adams-Moulton de 3 pasos y como predictor:
+\begin{enumerate}
+    \item El método de Runge-Kutta de orden 3 (calculando también los valores iniciales con Runge-Kutta de orden 3).
+    \item El método de Adams-Bashforth de 3 pasos (calculando los valores iniciales con Runge-Kutta de orden 3).
+\end{enumerate}
+
+\textbf{Solución:}
+
+\textbf{Apartado 1 (Predictor RK3 + Corrector AM3 en modo $P(EC)^2 E$):}
+
+\begin{lstlisting}
+h = 0.1;
+x2 = 0;
+x1 = x2 - h;
+x0 = x2 - 2*h;
+y2 = 0;
+f[x_, y_] := 1 - x*y^2;
+
+(* Inicializacion hacia atras con Runge-Kutta de orden 3 *)
+k1 = -h*f[x2, y2];
+k2 = -h*f[x2 - 1/2*h, y2 + 1/2*k1];
+k3 = -h*f[x2 - h, y2 - k1 + 2*k2];
+y1 = y2 + 1/6*(k1 + 4*k2 + k3);
+
+k1 = -2*h*f[x2, y2];
+k2 = -2*h*f[x2 - h, y2 + 1/2*k1];
+k3 = -2*h*f[x2 - 2*h, y2 - k1 + 2*k2];
+y0 = y2 + 1/6*(k1 + 4*k2 + k3);
+
+(* Bucle principal P(EC)^2 E *)
+For[j = 1, j <= 50, j++,
+  k1 = h*f[x2, y2];
+  k2 = h*f[x2 + 1/2*h, y2 + 1/2*k1];
+  k3 = h*f[x2 + h, y2 - k1 + 2*k2];
+  yp = y2 + 1/6*(k1 + 4*k2 + k3);                               (* P *)
+  yc = y2 + h*(5*f[x2 + h, yp] + 8*f[x2, y2] - f[x1, y1])/12;   (* C1 *)
+  yc = y2 + h*(5*f[x2 + h, yc] + 8*f[x2, y2] - f[x1, y1])/12;   (* C2 *)
+  y0 = y1; y1 = y2; y2 = yc;
+  x0 = x1; x1 = x2; x2 = x2 + h;
+  Print[x2];
+  Print[N[y2, 15]];
+]
+\end{lstlisting}
+
+\textbf{Apartado 2 (Predictor AB3 + Corrector AM3 en modo $P(EC)^2 E$):}
+
+\begin{lstlisting}
+h = 0.1;
+x2 = 0;
+x1 = x2 - h;
+x0 = x2 - 2*h;
+y2 = 0;
+f[x_, y_] := 1 - x*y^2;
+
+(* Inicializacion con Runge-Kutta de orden 3 *)
+k1 = -h*f[x2, y2];
+k2 = -h*f[x2 - 1/2*h, y2 + 1/2*k1];
+k3 = -h*f[x2 - h, y2 - k1 + 2*k2];
+y1 = y2 + 1/6*(k1 + 4*k2 + k3);
+
+k1 = -2*h*f[x2, y2];
+k2 = -2*h*f[x2 - h, y2 + 1/2*k1];
+k3 = -2*h*f[x2 - 2*h, y2 - k1 + 2*k2];
+y0 = y2 + 1/6*(k1 + 4*k2 + k3);
+
+(* Bucle principal P(EC)^2 E *)
+For[j = 1, j <= 50, j++,
+  yb = y2 + h*(23/12*f[x2, y2] - 16/12*f[x1, y1] + 5/12*f[x0, y0]); (* P *)
+  ym = y2 + h*(5*f[x2 + h, yb] + 8*f[x2, y2] - f[x1, y1])/12;       (* C1 *)
+  ym = y2 + h*(5*f[x2 + h, ym] + 8*f[x2, y2] - f[x1, y1])/12;       (* C2 *)
+  y0 = y1; y1 = y2; y2 = ym;
+  x0 = x1; x1 = x2; x2 = x2 + h;
+  Print[x2];
+  Print[N[y2, 15]];
+]
+\end{lstlisting}
+
+Al dividir por $10$ el tamaño de paso $h$, el error disminuye aproximadamente en un factor $10^3 = 1000$, confirmando que el esquema $P(EC)^2 E$ conserva el orden $3$ del corrector de Adams-Moulton, con un coste computacional significativamente menor al usar Adams-Bashforth como predictor (Tabla~\ref{tab:prob5_pec2e}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Aproximaciones $y_n$ obtenidas con $P(EC)^2 E$ (AB3 + AM3) en el Problema 5.}
+    \label{tab:prob5_pec2e}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabular}{lcccc}
+        \toprule
+        $x_n$ & $0.1$ & $0.2$ & $1.0$ & $5.0$ \\
+        \midrule
+        $y_n$ con $h = 0.1$   & $0.0999500376$  & $0.1995515000$ & $0.8055048615$ & $0.4581299621$ \\
+        $y_n$ con $h = 0.01$  & $0.0999749822$  & $0.1996008633$ & $0.8054800607$ & $0.4581299061$ \\
+        $y_n$ con $h = 0.001$ & $0.09997500712$ & $0.1996009121$ & $0.8054800224$ & $0.4581299060$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Problema 9: Sistema de ecuaciones con Predictor-Corrector de 4 pasos}
+
+Resuélvase el sistema de ecuaciones diferenciales ordinarias
+\begin{equation*}
+    \begin{cases}
+        x'(t) = x(t)\,y(t) + t, & x(0) = 1, \\[0.3em]
+        y'(t) = y(t)\,t + x(t), & y(0) = -1,
+    \end{cases}
+    \tag{3.8.7}
+\end{equation*}
+en el intervalo $t \in [0, 2.0]$ con $h = 0.1$, utilizando el método de Adams-Moulton de 4 pasos como corrector y el correspondiente Adams-Bashforth como predictor, inicializando con el método de Runge-Kutta clásico de orden 4.
+
+\textbf{Solución:} Código en lenguaje C para el sistema acoplado:
+
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+float x[6], y[6], t, tfinal, h, fx[6], fy[6];
+int i, j, niter;
+float k1, k2, k3, k4, l1, l2, l3, l4;
+
+float derivx(float x, float y, float t) {
+    return (x * y + t);
+}
+
+float derivy(float x, float y, float t) {
+    return (y * t + x);
+}
+
+int main(void) {
+    t = 0.0;
+    h = 0.1;
+    x[1] = 1.0;
+    y[1] = -1.0;
+
+    /* Inicializacion mediante Runge-Kutta de orden 4 */
+    for (i = 1; i <= 3; i++) {
+        k1 = h * derivx(x[i], y[i], t);
+        l1 = h * derivy(x[i], y[i], t);
+        k2 = h * derivx(x[i] + k1/2.0, y[i] + l1/2.0, t + h/2.0);
+        l2 = h * derivy(x[i] + k1/2.0, y[i] + l1/2.0, t + h/2.0);
+        k3 = h * derivx(x[i] + k2/2.0, y[i] + l2/2.0, t + h/2.0);
+        l3 = h * derivy(x[i] + k2/2.0, y[i] + l2/2.0, t + h/2.0);
+        k4 = h * derivx(x[i] + k3, y[i] + l3, t + h);
+        l4 = h * derivy(x[i] + k3, y[i] + l3, t + h);
+        x[i+1] = x[i] + (k1 + 2.0*k2 + 2.0*k3 + k4)/6.0;
+        y[i+1] = y[i] + (l1 + 2.0*l2 + 2.0*l3 + l4)/6.0;
+        t = t + h;
+    }
+
+    t = t - 3.0 * h;
+    for (i = 1; i <= 4; i++) {
+        fx[i] = derivx(x[i], y[i], t + (i - 1) * h);
+        fy[i] = derivy(x[i], y[i], t + (i - 1) * h);
+    }
+
+    t = t + 4.0 * h;
+    tfinal = 2.0;
+    niter = (int)((tfinal - 3.0 * h) / h + 1);
+
+    for (i = 1; i <= niter; i++) {
+        /* Predictor Adams-Bashforth de 4 pasos */
+        x[5] = x[4] + h*(55.0*fx[4] - 59.0*fx[3] + 37.0*fx[2] - 9.0*fx[1])/24.0;
+        y[5] = y[4] + h*(55.0*fy[4] - 59.0*fy[3] + 37.0*fy[2] - 9.0*fy[1])/24.0;
+
+        /* Evaluacion */
+        fx[5] = derivx(x[5], y[5], t);
+        fy[5] = derivy(x[5], y[5], t);
+
+        /* Corrector Adams-Moulton de 4 pasos */
+        x[5] = x[4] + h*(9.0*fx[5] + 19.0*fx[4] - 5.0*fx[3] + fx[2])/24.0;
+        y[5] = y[4] + h*(9.0*fy[5] + 19.0*fy[4] - 5.0*fy[3] + fy[2])/24.0;
+
+        /* Re-evaluacion */
+        fx[5] = derivx(x[5], y[5], t);
+        fy[5] = derivy(x[5], y[5], t);
+
+        printf("t = %lf : x = %lf , y = %lf\n", t, x[5], y[5]);
+
+        /* Desplazamiento del historial */
+        for (j = 2; j <= 5; j++) {
+            x[j-1] = x[j];
+            y[j-1] = y[j];
+            fx[j-1] = fx[j];
+            fy[j-1] = fy[j];
+        }
+        t = t + h;
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Valores obtenidos para el sistema (3.8.7) con $h = 0.1$.}
+    \label{tab:prob9_sistema}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{ccccc}
+        \toprule
+        $t$ & $0.5$ & $1.0$ & $1.5$ & $2.0$ \\
+        \midrule
+        $x(t)$ & $0.777193$  & $0.918813$  & $1.374956$  & $2.707228$ \\
+        $y(t)$ & $-0.670450$ & $-0.468043$ & $-0.100122$ & $1.229970$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\end{comment}
+\vfill
+\newpage
